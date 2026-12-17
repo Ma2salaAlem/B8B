@@ -53,7 +53,7 @@ const AM: Record<string, string> = {
   "ancient": "ጥንታዊ",
   "land.": "ምድር።",
   "hero.body":
-    "ከሰሜን ተራሮች ጫፍ እስከ ዳናኪል የጨው ሜዳ፣ ከጣና ሐይቅ ጀልባዎች እስከ ሐረር ግንብ ውስጥ ያሉ ቤቶች — በሄቨን ላይ ያለ እያንዳንዱ ማረፊያ ከመመዝገቡ በፊት ቡድናችን ጎብኝቶ አድሮበታል።",
+    "ከሰሜን ተራሮች ጫፍ እስከ ዳናኪል የጨው ሜዳ፣ ከጣና ሐይቅ ጀልባዎች እስከ ሐረር ግንብ ውስጥ ያሉ ቤቶች — በጎጆ ላይ ያለ እያንዳንዱ ማረፊያ ከመመዝገቡ በፊት ቡድናችን ጎብኝቶ አድሮበታል።",
   "STAYS": "ማረፊያዎች",
   "AVG RATING": "አማካይ ደረጃ",
   "TOWNS": "ከተሞች",
@@ -76,11 +76,11 @@ const AM: Record<string, string> = {
   "You won't be charged yet": "ገና ክፍያ አይፈጸምም",
   "Sign-in needed to confirm": "ለማረጋገጥ መግባት ያስፈልጋል",
   "Cleaning fee": "የጽዳት ክፍያ",
-  "Haven service fee (12%)": "የሄቨን አገልግሎት ክፍያ (12%)",
+  "Gojo service fee (12%)": "የጎጆ አገልግሎት ክፍያ (12%)",
   "Total": "ጠቅላላ",
   "Pay with": "የመክፈያ መንገድ",
   "Ethiopian calendar": "የኢትዮጵያ ዘመን አቆጣጠር",
-  "More havens nearby": "በአቅራቢያ ያሉ ሌሎች ማረፊያዎች",
+  "More stays nearby": "በአቅራቢያ ያሉ ሌሎች ማረፊያዎች",
   "cancel.note": "ለ48 ሰዓታት በነጻ መሰረዝ ይቻላል። በቀን መቁጠሪያው ላይ የተሰረዙ ቀኖች ቀድመው ተይዘዋል።",
   // trips
   "YOUR TRIPS": "ጉዞዎችዎ",
@@ -119,7 +119,7 @@ const AM: Record<string, string> = {
 
 const EN_OVERRIDES: Record<string, string> = {
   "hero.body":
-    "Juniper treehouses on the Semien rim, salt-flat camps in the Danakil, lakeboats on Tana, courtyard houses inside Harar's walls — every stay on Haven is walked, slept in and sketched by our survey team before it's listed.",
+    "Juniper treehouses on the Semien rim, salt-flat camps in the Danakil, lakeboats on Tana, courtyard houses inside Harar's walls — every stay on Gojo is walked, slept in and sketched by our survey team before it's listed.",
   "hosted by": "hosted by",
   "any.note": "\"Any\" shows every stay in Ethiopia.",
   "cancel.note": "Free cancellation for 48 hours. Struck-through dates on the calendar are already booked.",
@@ -144,7 +144,7 @@ const AM_NOUNS: Record<string, string> = {
 };
 
 const Ctx = createContext<LangState | null>(null);
-const KEY = "haven.lang";
+const KEY = "gojo.lang";
 
 export function LangProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>(() => {

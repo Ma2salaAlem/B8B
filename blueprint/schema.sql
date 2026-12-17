@@ -1,5 +1,5 @@
 -- ============================================================
---  HAVEN — PostgreSQL schema (MVP)
+--  GOJO — PostgreSQL schema (MVP)
 --  Apply with:  psql $DATABASE_URL -f blueprint/schema.sql
 --  Or feed it to Prisma:  npx prisma db push  (mirror as models)
 -- ============================================================
@@ -151,7 +151,7 @@ CREATE TRIGGER trg_rating AFTER INSERT OR UPDATE ON reviews
 -- ---------- seed (matches the prototype's demo accounts) ----------
 INSERT INTO users (email, password_hash, full_name, role, superhost)
 VALUES
-  ('host@haven.demo',     crypt('buna-gebeta-8', gen_salt('bf')), 'Meron Tadesse', 'host', TRUE),
-  ('traveler@haven.demo', crypt('teff-injera-4', gen_salt('bf')), 'Yonas Bekele',  'traveler', FALSE)
+  ('host@gojo.demo',     crypt('buna-gebeta-8', gen_salt('bf')), 'Meron Tadesse', 'host', TRUE),
+  ('traveler@gojo.demo', crypt('teff-injera-4', gen_salt('bf')), 'Yonas Bekele',  'traveler', FALSE)
 ON CONFLICT (email) DO NOTHING;
 -- (needs pgcrypto extension for crypt/gen_salt in real deployments)

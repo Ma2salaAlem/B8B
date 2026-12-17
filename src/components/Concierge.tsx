@@ -42,7 +42,7 @@ interface Msg {
 }
 
 const INTRO =
-  "Selam! I'm the Haven concierge. Ask in plain words — a budget, a place, a month, a whim — and I'll search the chart, note why each stay fits, and tell you the best season to go. My advice is general knowledge, not live data.";
+  "Selam! I'm the Gojo concierge. Ask in plain words — a budget, a place, a month, a whim — and I'll search the chart, note why each stay fits, and tell you the best season to go. My advice is general knowledge, not live data.";
 
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 
@@ -70,7 +70,7 @@ function ConciergeHost({ queueRef }: { queueRef: MutableRefObject<string | null>
   const [messages, setMessages] = useState<Msg[]>([{ id: 0, role: "concierge", text: INTRO }]);
   const [input, setInput] = useState("");
   const [stage, setStage] = useState<string | null>(null);
-  const [hint, setHint] = useState(() => !sessionStorage.getItem("haven.concierge.hint"));
+  const [hint, setHint] = useState(() => !sessionStorage.getItem("gojo.concierge.hint"));
   const idRef = useRef(1);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +78,7 @@ function ConciergeHost({ queueRef }: { queueRef: MutableRefObject<string | null>
   const wait = (ms: number) => new Promise((r) => window.setTimeout(r, reduced ? Math.min(ms, 160) : ms));
 
   useEffect(() => {
-    if (open) sessionStorage.setItem("haven.concierge.hint", "1");
+    if (open) sessionStorage.setItem("gojo.concierge.hint", "1");
     setHint(false);
   }, [open]);
 
@@ -193,7 +193,7 @@ function ConciergeHost({ queueRef }: { queueRef: MutableRefObject<string | null>
           open ? "translate-x-0" : "translate-x-full"
         }`}
         role="dialog"
-        aria-label="Haven concierge"
+        aria-label="Gojo concierge"
         aria-hidden={!open}
       >
         {/* header */}
@@ -202,7 +202,7 @@ function ConciergeHost({ queueRef }: { queueRef: MutableRefObject<string | null>
             <ICompass className="h-5 w-5 text-marigold-300" />
           </span>
           <div className="flex-1">
-            <h2 className="font-display text-xl font-semibold leading-tight">Haven Concierge</h2>
+            <h2 className="font-display text-xl font-semibold leading-tight">Gojo Concierge</h2>
             <p className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-pine-200">
               <ISparkle className="h-3 w-3 text-marigold-400" />
               AI SUGGESTIONS · SEARCHES REAL LISTINGS
@@ -276,7 +276,7 @@ function ConciergeHost({ queueRef }: { queueRef: MutableRefObject<string | null>
                           <div className="relative h-28 overflow-hidden">
                             <img src={r.listing.photo} alt={r.listing.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                             <span className="absolute left-2 top-2 rounded-full bg-paper/95 px-2 py-0.5 text-[9px] font-bold tracking-[0.14em] text-pine-800">
-                              HAVEN · {r.source.toUpperCase()}
+                              GOJO · {r.source.toUpperCase()}
                             </span>
                           </div>
                           <div className="p-3">
@@ -375,7 +375,7 @@ function ConciergeHost({ queueRef }: { queueRef: MutableRefObject<string | null>
             </button>
           </form>
           <p className="mt-2 text-center text-[10px] font-medium tracking-wide text-ink-soft">
-            Concierge notes are AI suggestions · availability and prices shown are real Haven listing data
+            Concierge notes are AI suggestions · availability and prices shown are real Gojo listing data
           </p>
         </div>
       </aside>

@@ -203,7 +203,7 @@ export default function Stay() {
               {host && <Avatar name={host.name} hue={host.hue} size="lg" />}
               <div>
                 <p className="font-display text-lg font-semibold">
-                  {listing.type} {t("hosted by")} {host?.name.split(" ")[0] ?? "Haven"}
+                  {listing.type} {t("hosted by")} {host?.name.split(" ")[0] ?? "Gojo"}
                 </p>
                 <p className="text-sm text-ink-soft">{t("Hosting since")} {host ? format(parseISO(host.joined), "yyyy") : "—"}</p>
               </div>
@@ -359,7 +359,7 @@ export default function Stay() {
                   <dd className="font-semibold">{money(listing.cleaningFee)}</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-ink-soft underline decoration-dotted underline-offset-4">{t("Haven service fee (12%)")}</dt>
+                  <dt className="text-ink-soft underline decoration-dotted underline-offset-4">{t("Gojo service fee (12%)")}</dt>
                   <dd className="font-semibold">{money(service)}</dd>
                 </div>
                 <div className="flex justify-between border-t border-line pt-3 text-base font-bold">
@@ -409,7 +409,7 @@ export default function Stay() {
       {/* similar stays */}
       {similar.length > 0 && (
         <section className="mt-16 border-t border-line pt-10">
-          <h2 className="font-display text-2xl font-semibold text-pine-950">{t("More havens nearby")}</h2>
+          <h2 className="font-display text-2xl font-semibold text-pine-950">{t("More stays nearby")}</h2>
           <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {similar.map((l, i) => (
               <Reveal key={l.id} delay={i * 90}>

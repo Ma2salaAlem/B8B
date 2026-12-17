@@ -109,7 +109,7 @@ export default function Host() {
                 Your family's tukul, lake house or old stone house is somebody's dream week in Ethiopia.
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-pine-100">
-                Haven hosts keep 88% of every booking. You set the price, the calendar and the house rules —
+                Gojo hosts keep 88% of every booking. You set the price, the calendar and the house rules —
                 we bring the travellers, the payments and the 4.9-star standards.
               </p>
               <ul className="mt-5 space-y-2 text-sm font-medium text-pine-100">

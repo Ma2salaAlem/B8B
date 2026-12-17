@@ -1,4 +1,4 @@
-# Haven Concierge — Backend Architecture (Phase 1 + Phase 2 seam)
+# Gojo Concierge — Backend Architecture (Phase 1 + Phase 2 seam)
 
 The prototype (`src/lib/concierge.ts` + `src/components/Concierge.tsx`) runs the exact UX
 described here with a deterministic local parser that emits the same JSON schema the real
@@ -72,7 +72,7 @@ const ParsedQuery = z.object({
   guests: z.number().int().min(1).max(16).optional(),
 });
 
-const SYSTEM = `You are Haven's trip parser. Emit filters using ONLY the towns, tags and
+const SYSTEM = `You are Gojo's trip parser. Emit filters using ONLY the towns, tags and
 amenities listed in the tool schema. month is 1-12. If the traveller's intent is a general
 question about seasons, use intent best_time. Never invent prices or dates.`;
 
@@ -136,7 +136,7 @@ behind a provider interface:
 ```ts
 // packages/shared/src/listing-result.ts  (imported by web AND api)
 export interface ListingResult {
-  source: "haven" | "booking" | "amadeus";   // ← the field that makes Phase 2 possible
+  source: "gojo" | "booking" | "amadeus";   // ← the field that makes Phase 2 possible
   sourceId: string;          // your UUID, or the partner's property id
   title: string;
   town: string;
@@ -147,7 +147,7 @@ export interface ListingResult {
   rating: number | null;
   reviewCount: number;
   imageUrl: string;
-  detailPath: string;        // "/stay/:id" for haven; affiliate deep link for partners
+  detailPath: string;        // "/stay/:id" for gojo; affiliate deep link for partners
 }
 
 // apps/api/src/services/search-providers.ts
@@ -156,18 +156,18 @@ export interface SearchProvider {
   search(f: ParsedQuery): Promise<ListingResult[]>;
 }
 
-export const havenProvider: SearchProvider = {
-  id: "haven",
+export const gojoProvider: SearchProvider = {
+  id: "gojo",
   async search(f) {
     const rows = await prisma.properties.findMany({ where: toPrismaWhere(f), take: 50 });
     return rows.map((r) => ({
-      source: "haven", sourceId: r.id, pricePerNightCents: r.price_cents,
+      source: "gojo", sourceId: r.id, pricePerNightCents: r.price_cents,
       detailPath: `/stay/${r.id}`, /* …map the rest… */
     }));
   },
 };
 
-export const providers: SearchProvider[] = [havenProvider];
+export const providers: SearchProvider[] = [gojoProvider];
 // Phase 2: providers.push(bookingProvider) — maps Booking.com Affiliate API responses
 // into the SAME shape, tags source: "booking", sets detailPath to the affiliate deep
 // link. Merge = flatMap over settled providers (§3), optionally dedupe by (lat,lng,radius),
@@ -176,7 +176,7 @@ export const providers: SearchProvider[] = [havenProvider];
 
 Because `parseQuery → provider.search(filters)` is the whole pipeline, adding Expedia or
 Amadeus later is: write one adapter file, push one line. The frontend already renders a
-`source` badge ("HAVEN" on every concierge card) — Phase 2 cards will show "via Booking.com".
+`source` badge ("GOJO" on every concierge card) — Phase 2 cards will show "via Booking.com".
 
 ## 5. Labeling "best time to visit" (the honest way)
 
@@ -189,7 +189,7 @@ already implemented in `Concierge.tsx`:
    as a fact card.
 2. **Never blend it into result cards.** Availability and price shown on cards come from
    your `bookings`/`properties` tables; the drawer footer says exactly that:
-   *"Concierge notes are AI suggestions · availability and prices shown are real Haven
+   *"Concierge notes are AI suggestions · availability and prices shown are real Gojo
    listing data."*
 3. **Header provenance.** The drawer header line: "AI SUGGESTIONS · SEARCHES REAL
    LISTINGS" — one phrase, both truths.

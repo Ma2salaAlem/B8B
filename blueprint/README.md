@@ -1,4 +1,4 @@
-# Haven — Architecture Blueprint
+# Gojo — Architecture Blueprint
 
 This folder is the lift-and-drop backend plan for the prototype you just clicked through.
 The prototype's `src/lib/store.tsx` deliberately mirrors these contracts, so swapping
@@ -18,7 +18,7 @@ You don't need Nx-level machinery at MVP — Turborepo gives you cached builds a
 `pnpm --filter` task running with one `turbo.json`.
 
 ```
-haven/
+gojo/
 ├─ apps/
 │  ├─ web/                  # Next.js 14 App Router, TypeScript, Tailwind
 │  │  ├─ app/

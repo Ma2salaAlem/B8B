@@ -28,7 +28,7 @@ export interface ParseResult {
 
 export interface ConciergeResult {
   listing: Listing;
-  source: "haven"; // Phase 2: "booking" | "amadeus" ...
+  source: "gojo"; // Phase 2: "booking" | "amadeus" ...
   notes: string[];
 }
 
@@ -272,7 +272,7 @@ export function searchListings(listings: Listing[], f: ParsedFilters, bookings: 
     .map((l) => ({ l, ...evaluate(l, f, bookings) }))
     .filter((x) => x.ok)
     .sort((a, b) => b.score - a.score || b.l.rating - a.l.rating);
-  return scored.slice(0, 4).map(({ l, notes }) => ({ listing: l, source: "haven" as const, notes }));
+  return scored.slice(0, 4).map(({ l, notes }) => ({ listing: l, source: "gojo" as const, notes }));
 }
 
 /* ------------------------- best-time knowledge ------------------------- */
