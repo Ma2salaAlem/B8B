@@ -33,8 +33,8 @@ export default function FilterBar({ count: resultCount }: { count: number }) {
   return (
     <div id="filter-bar" className="sticky top-16 z-30 border-b border-line bg-paper/95 backdrop-blur-md lg:top-[72px]">
       <div ref={ref} className="mx-auto max-w-[1500px] px-4 sm:px-6 lg:px-10">
-        {/* categories */}
-        <div className="no-scrollbar -mb-px flex gap-2 overflow-x-auto pt-3">
+        {/* categories (stays only) */}
+        <div className={`no-scrollbar -mb-px flex gap-2 overflow-x-auto pt-3 ${s.kind === "experience" || s.kind === "service" ? "hidden" : ""}`}>
           {CATEGORIES.map((c) => {
             const Icon = CATEGORY_ICONS[c];
             const active = s.category === c;
@@ -161,7 +161,7 @@ export default function FilterBar({ count: resultCount }: { count: number }) {
           )}
 
           <p className="ml-auto hidden text-sm text-ink-soft md:block">
-            <span className="font-bold text-ink">{resultCount}</span> {t("stays across Ethiopia")}
+            <span className="font-bold text-ink">{resultCount}</span> {t(s.kind === "all" ? "places across Ethiopia" : s.kind === "home" ? "homes across Ethiopia" : s.kind === "hotel" ? "hotels across Ethiopia" : s.kind === "experience" ? "experiences across Ethiopia" : "services across Ethiopia")}
           </p>
 
           {/* sort + view */}

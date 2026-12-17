@@ -11,6 +11,7 @@ import { addDays, areIntervalsOverlapping, differenceInDays, parseISO } from "da
 import { SEED_BOOKINGS, SEED_LISTINGS, SEED_USERS, daysFromNow, hash, iso } from "./seed";
 import type { Booking, DateRange, Listing, ToastMsg, User } from "./types";
 import type { PaymentMethod } from "./ethiopia";
+import { isStay, quote } from "./kinds";
 
 const V = "gojo.v6"; // v6: app renamed Haven → Gojo (fresh storage keys)
 const LS = {
@@ -93,13 +94,16 @@ const galleryFor = (src: string, noun: string) => [
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => load(LS.users, SEED_USERS));
-  const [listings, setListings] = useState<Listing[]>(() =>
-    // seed photos are bundled assets whose URLs change between builds — always take them from the seed
-    load(LS.listings, SEED_LISTINGS).map((l) => {
+  const [listings, setListings] = useState<Listing[]>(() => {
+    // seed photos are bundled assets whose URLs change between builds, and seed
+    // listings added since the visitor's last visit (hotels, experiences, …) are
+    // missing from their saved copy — refresh the first and append the second
+    const saved = load(LS.listings, SEED_LISTINGS).map((l) => {
       const seed = SEED_LISTINGS.find((x) => x.id === l.id);
-      return seed ? { ...l, photo: seed.photo, gallery: seed.gallery } : l;
-    })
-  );
+      return seed ? { ...l, kind: seed.kind, duration: seed.duration, photo: seed.photo, gallery: seed.gallery } : l;
+    });
+    return [...saved, ...SEED_LISTINGS.filter((x) => !saved.some((l) => l.id === x.id))];
+  });
   const [bookings, setBookings] = useState<Booking[]>(() => load(LS.bookings, SEED_BOOKINGS));
   const [sessionId, setSessionId] = useState<string | null>(() => load<string | null>(LS.session, null));
   const [favorites, setFavorites] = useState<string[]>(() => load(LS.favs, ["l-tree", "l-beach"]));
@@ -261,7 +265,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return { ok: false as const, error: `This stay hosts up to ${listing.guests} guests.` };
 
       const requested = { start: parseISO(checkIn), end: addDays(parseISO(checkOut), -1) };
-      const clash = bookings.some(
+      // only nightly stays block dates; experiences and services take many bookings a day
+      const clash = isStay(listing) && bookings.some(
         (b) =>
           b.listingId === listing.id &&
           b.status === "confirmed" &&
@@ -273,8 +278,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (clash)
         return { ok: false as const, error: "Those dates overlap an existing booking — try different nights." };
 
-      const nightly = nights * listing.price;
-      const service = Math.round(nightly * 0.12);
+      const q = quote(listing, nights, input.guests);
       const booking: Booking = {
         id: `b-${Date.now().toString(36)}`,
         listingId: listing.id,
@@ -284,8 +288,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         checkOut,
         guests: input.guests,
         nights,
-        total: nightly + listing.cleaningFee + service,
-        breakdown: { nightly, cleaning: listing.cleaningFee, service },
+        total: q.total,
+        breakdown: { nightly: q.base, cleaning: q.cleaning, service: q.service },
         status: "confirmed",
         payment: input.payment,
         createdAt: daysFromNow(0),

@@ -5,6 +5,7 @@ import { useStore } from "../lib/store";
 import { useLang } from "../lib/i18n";
 import { Stars, money } from "./ui";
 import { IHeart, IStar } from "./icons";
+import { isStay, unitLabel } from "../lib/kinds";
 
 export default function StayCard({ listing, compact }: { listing: Listing; compact?: boolean }) {
   const { isFav, toggleFav } = useStore();
@@ -83,12 +84,14 @@ export default function StayCard({ listing, compact }: { listing: Listing; compa
         </p>
         {!compact && (
           <p className="text-sm text-ink-soft">
-            {count(listing.guests, "guest", "guests")} · {count(listing.beds, "bed", "beds")} · {count(listing.baths, "bath", "baths")}
+            {isStay(listing)
+              ? <>{count(listing.guests, "guest", "guests")} · {count(listing.beds, "bed", "beds")} · {count(listing.baths, "bath", "baths")}</>
+              : <>{listing.duration ? `${t(listing.duration)} · ` : ""}{t("up to")} {count(listing.guests, "guest", "guests")}</>}
           </p>
         )}
         <p className="pt-1 text-[15px]">
           <span className="font-bold text-ink">{money(listing.price)}</span>
-          <span className="text-ink-soft"> {t("night")}</span>
+          <span className="text-ink-soft"> {t(unitLabel(listing))}</span>
         </p>
       </div>
     </Link>

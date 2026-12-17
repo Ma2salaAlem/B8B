@@ -1,7 +1,9 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
-import type { DateRange } from "./types";
+import type { DateRange, ListingKind } from "./types";
 
 export interface SearchState {
+  kind: ListingKind | "all";
+  setKind: (v: ListingKind | "all") => void;
   query: string;
   setQuery: (v: string) => void;
   range: DateRange;
@@ -27,6 +29,7 @@ const Ctx = createContext<SearchState | null>(null);
 const PRICE_CAP = 60_000; // Birr per night
 
 export function SearchProvider({ children }: { children: ReactNode }) {
+  const [kind, setKind] = useState<ListingKind | "all">("all");
   const [query, setQuery] = useState("");
   const [range, setRange] = useState<DateRange>({ checkIn: null, checkOut: null });
   const [guests, setGuests] = useState(0);
@@ -57,7 +60,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
   return (
     <Ctx.Provider
       value={{
-        query, setQuery, range, setRange, guests, setGuests,
+        kind, setKind, query, setQuery, range, setRange, guests, setGuests,
         category, setCategory, price, setPrice, savedOnly, setSavedOnly,
         sort, setSort, viewMode, setViewMode, reset, activeCount,
       }}
