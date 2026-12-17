@@ -187,6 +187,31 @@ export const IGoogle = ({ className }: P) => (
   </svg>
 );
 
+export const IHome = ({ className }: P) => (
+  <S className={className}><path d="M3.5 11 12 4l8.5 7" /><path d="M6 9.5V20h12V9.5M10 20v-5h4v5" /></S>
+);
+export const IHotel = ({ className }: P) => (
+  <S className={className}><path d="M4 21V4.5h11V21M15 9h5v12M2.5 21h19" /><path d="M7.5 8h1M11 8h1M7.5 11.5h1M11 11.5h1M7.5 15h1M11 15h1M17.5 13h.5M17.5 16.5h.5" /></S>
+);
+export const IBalloon = ({ className }: P) => (
+  <S className={className}><path d="M12 3a6.5 6.5 0 0 1 6.5 6.5c0 3.6-3.4 6.5-5 7.5h-3c-1.6-1-5-3.9-5-7.5A6.5 6.5 0 0 1 12 3Z" /><path d="M12 3c-2 2-2.6 4-2.6 6.5S10.5 15 10.5 17M12 3c2 2 2.6 4 2.6 6.5S13.5 15 13.5 17M10 19.5h4v1.5h-4z" /></S>
+);
+export const IBell = ({ className }: P) => (
+  <S className={className}><path d="M4.5 17a7.5 7.5 0 0 1 15 0ZM3 19.5h18M12 6.5v3M10.5 6.5h3" /></S>
+);
+
+export const IClock = ({ className }: P) => (
+  <S className={className}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></S>
+);
+
+export const KIND_ICONS: Record<string, (p: P) => ReactNode> = {
+  all: ICompass,
+  home: IHome,
+  hotel: IHotel,
+  experience: IBalloon,
+  service: IBell,
+};
+
 export const AMENITY_ICONS: Record<string, (p: P) => ReactNode> = {
   Wifi: IWifi,
   Kitchen: IPot,

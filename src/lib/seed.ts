@@ -11,6 +11,8 @@ import casitaImg from "../assets/stays/casita.jpg";
 import houseboatImg from "../assets/stays/houseboat.jpg";
 import farmhouseImg from "../assets/stays/farmhouse.jpg";
 import glassImg from "../assets/stays/glass.jpg";
+import { cover } from "./covers";
+import { quote } from "./kinds";
 
 export const iso = (d: Date) => format(d, "yyyy-MM-dd");
 export const daysFromNow = (n: number) => iso(addDays(new Date(), n));
@@ -541,6 +543,111 @@ export const SEED_LISTINGS: Listing[] = [
   },
 ];
 
+/* ------------------------- hotels, experiences, services -------------------- */
+// Same shape as a home. Experiences are priced per person and services per
+// booking (see lib/kinds.ts); beds/baths/sqft are unused for those two.
+const item = (l: Omit<Listing, "gallery" | "region" | "status" | "cleaningFee" | "beds" | "baths" | "sqft"> &
+  Partial<Pick<Listing, "cleaningFee" | "beds" | "baths" | "sqft">>): Listing => ({
+  region: "Ethiopia",
+  status: "active",
+  cleaningFee: 0,
+  beds: 0,
+  baths: 0,
+  sqft: 0,
+  ...l,
+  gallery: gallery(l.photo, l.title),
+});
+
+const EXTRA_LISTINGS: Listing[] = [
+  item({
+    id: "h-tana", kind: "hotel", hostId: "u-theo", title: "Tana Papyrus Lodge", type: "Lakeside lodge", town: "Bahir Dar",
+    price: 12_500, cleaningFee: 1_500, guests: 2, beds: 1, baths: 1, sqft: 360,
+    description: "A twelve-room lodge on the Lake Tana shore, a short boat ride from the island monasteries. Rooms open onto a papyrus-fringed garden; breakfast is fresh fish, fruit and buna on the jetty, and the front desk books boats to Zege and the Blue Nile Falls.",
+    amenities: ["Wifi", "Injera breakfast", "Water access", "Free parking", "Backup generator"],
+    photo: IMG.beach, mapX: 280, mapY: 228, rating: 4.84, reviewCount: 211, tags: ["Lakeshore"], views: 3120, createdAt: "2020-02-11",
+  }),
+  item({
+    id: "h-piassa", kind: "hotel", hostId: "u-elena", title: "Piassa Heritage Hotel", type: "Boutique hotel", town: "Addis Ababa",
+    price: 9_500, cleaningFee: 1_000, guests: 2, beds: 1, baths: 1, sqft: 300,
+    description: "A restored 1930s building in Piassa, the capital's old centre, with stone arches, a jazz bar downstairs and a roof terrace looking up to Entoto. Walk to St George's Cathedral and the cafés of Churchill Avenue.",
+    amenities: ["Wifi", "AC", "Workspace", "Coffee ceremony", "Backup generator"],
+    photo: IMG.loft, mapX: 371, mapY: 383, rating: 4.79, reviewCount: 344, tags: ["Heritage", "Design"], views: 4410, createdAt: "2019-07-01",
+  }),
+  item({
+    id: "h-lasta", kind: "hotel", hostId: "u-maya", title: "Lasta Ridge Hotel", type: "Mountain hotel", town: "Lalibela",
+    price: 11_000, cleaningFee: 1_200, guests: 3, beds: 2, baths: 1, sqft: 420,
+    description: "Stone-and-timber rooms on the ridge above Lalibela, each with a balcony over the Lasta mountains. The rock-hewn churches are a ten-minute walk downhill; the restaurant serves shiro, tibs and honey wine by the fire.",
+    amenities: ["Wifi", "Fireplace", "Injera breakfast", "Stargazing deck", "Free parking"],
+    photo: IMG.chalet, mapX: 416, mapY: 196, rating: 4.88, reviewCount: 176, tags: ["Highlands", "Heritage"], views: 2580, createdAt: "2021-03-19",
+  }),
+
+  item({
+    id: "e-coffee", kind: "experience", duration: "2 hours", hostId: "u-maya", title: "Three-round coffee ceremony", type: "Food & drink", town: "Addis Ababa",
+    price: 1_800, guests: 8,
+    description: "Sit on fresh grass and incense smoke while Meron roasts green beans over charcoal, grinds them by hand and pours the three rounds — abol, tona and bereka — from a clay jebena. Popcorn and dabo bread on the side, and the story of how coffee left Kaffa.",
+    amenities: ["All three rounds of coffee", "Popcorn and dabo bread", "Hosted in English or Amharic"],
+    photo: cover("coffee", "#7a3e1d", "#2e160a"), mapX: 395, mapY: 362, rating: 4.98, reviewCount: 412, tags: ["Heritage"], views: 5120, createdAt: "2021-01-09",
+  }),
+  item({
+    id: "e-churches", kind: "experience", duration: "4 hours", hostId: "u-theo", title: "Lalibela churches at dawn", type: "History walk", town: "Lalibela",
+    price: 3_500, guests: 10,
+    description: "Start before sunrise, when priests in white shammas read from goatskin manuscripts by candlelight. Dawit walks you through the northern group of rock-hewn churches, the tunnels between them and Bete Giyorgis, carved as a cross into the rock.",
+    amenities: ["Licensed church guide", "Church entry arranged", "Tea and bread after"],
+    photo: cover("church", "#234E3D", "#0c1f19"), mapX: 397, mapY: 178, rating: 4.97, reviewCount: 268, tags: ["Heritage", "Highlands"], views: 3870, createdAt: "2020-10-02",
+  }),
+  item({
+    id: "e-ertaale", kind: "experience", duration: "2 days, 1 night", hostId: "u-theo", title: "Erta Ale lava lake overnight", type: "Expedition", town: "Danakil Depression",
+    price: 12_000, guests: 12,
+    description: "Drive across the Danakil with Afar guides, then hike up Erta Ale at dusk to stand above one of the world's few lasting lava lakes. Sleep in stone shelters on the crater rim and walk down at sunrise. November to February only.",
+    amenities: ["4x4 convoy and Afar guides", "Meals and water", "Camp on the crater rim"],
+    photo: cover("volcano", "#a3442c", "#2e0d05"), mapX: 483, mapY: 76, rating: 4.92, reviewCount: 131, tags: ["Desert"], views: 2950, createdAt: "2022-12-01",
+  }),
+  item({
+    id: "e-gelada", kind: "experience", duration: "6 hours", hostId: "u-priya", title: "Gelada & escarpment hike", type: "Hike", town: "Semien Highlands",
+    price: 4_500, guests: 8,
+    description: "A full-morning walk along the Semien escarpment with a park scout, through troops of grazing geladas and past walia ibex on the cliffs. Lunch is injera and tibs at a village above the Geech plateau.",
+    amenities: ["Park scout and guide", "Park fees included", "Village lunch"],
+    photo: cover("mountain", "#2c614b", "#0c1f19"), mapX: 330, mapY: 125, rating: 4.95, reviewCount: 187, tags: ["Highlands", "Timberline"], views: 2730, createdAt: "2021-09-15",
+  }),
+  item({
+    id: "e-cooking", kind: "experience", duration: "3 hours", hostId: "u-elena", title: "Injera & wat cooking class", type: "Cooking class", town: "Addis Ababa",
+    price: 2_800, guests: 6,
+    description: "Learn to pour injera on a mitad, toast berbere and slow-cook doro wat and shiro in Hana's family kitchen. You eat everything you make, family-style, with tej or fresh juice.",
+    amenities: ["All ingredients", "Dinner you cook", "Recipes to take home"],
+    photo: cover("pot", "#c97f1d", "#5a3208"), mapX: 377, mapY: 389, rating: 4.96, reviewCount: 229, tags: ["Heritage"], views: 3310, createdAt: "2021-06-21",
+  }),
+
+  item({
+    id: "s-airport", kind: "service", duration: "Any arrival time", hostId: "u-theo", title: "Bole airport pickup", type: "Transfer", town: "Addis Ababa",
+    price: 2_500, guests: 4,
+    description: "A driver waits at Bole International arrivals with your name, helps with luggage and takes you to your stay anywhere in Addis. Flight tracking means late arrivals are fine.",
+    amenities: ["Meet and greet at arrivals", "Flight tracking", "Bottled water"],
+    photo: cover("plane", "#16312a", "#2c614b"), mapX: 391, mapY: 377, rating: 4.9, reviewCount: 538, tags: [], views: 6020, createdAt: "2019-11-30",
+  }),
+  item({
+    id: "s-guide", kind: "service", duration: "8 hours", hostId: "u-priya", title: "Licensed local guide, full day", type: "Guide", town: "Gondar",
+    price: 6_000, guests: 10,
+    description: "A licensed Gondar guide for the day: the Fasil Ghebbi castles, Debre Birhan Selassie's painted ceiling and Fasilides' Bath, at your own pace and in English or Amharic.",
+    amenities: ["Licensed city guide", "Your own route and pace", "English or Amharic"],
+    photo: cover("guide", "#234E3D", "#3f7a60"), mapX: 306, mapY: 143, rating: 4.93, reviewCount: 152, tags: ["Heritage"], views: 1980, createdAt: "2021-04-08",
+  }),
+  item({
+    id: "s-chef", kind: "service", duration: "Evening", hostId: "u-elena", title: "Private Ethiopian chef dinner", type: "Chef", town: "Addis Ababa",
+    price: 9_000, guests: 8,
+    description: "A chef comes to your stay and cooks a full Ethiopian dinner — doro wat, kitfo, a fasting platter and fresh injera — then finishes with a coffee ceremony. Ingredients and clean-up included.",
+    amenities: ["Shopping and ingredients", "Full dinner for your group", "Coffee ceremony to finish"],
+    photo: cover("chef", "#a66415", "#4a2a06"), mapX: 367, mapY: 365, rating: 4.97, reviewCount: 96, tags: ["Heritage"], views: 1430, createdAt: "2022-08-12",
+  }),
+  item({
+    id: "s-4x4", kind: "service", duration: "Per day", hostId: "u-theo", title: "Driver & 4x4 for the south", type: "Driver", town: "Arba Minch",
+    price: 15_000, guests: 6,
+    description: "An experienced driver and a Land Cruiser for the southern route — Arba Minch, the Omo Valley, Jinka and Turmi. Fuel and the driver's meals and lodging are included.",
+    amenities: ["Driver and Land Cruiser", "Fuel included", "Driver's meals and lodging"],
+    photo: cover("car", "#3f7a60", "#16312a"), mapX: 313, mapY: 547, rating: 4.89, reviewCount: 74, tags: ["Countryside"], views: 1210, createdAt: "2022-01-27",
+  }),
+];
+SEED_LISTINGS.push(...EXTRA_LISTINGS);
+
 /* --------------------------------- bookings --------------------------------- */
 const bk = (
   id: string,
@@ -552,8 +659,8 @@ const bk = (
   payment: PaymentMethod = "telebirr"
 ): Booking => {
   const listing = SEED_LISTINGS.find((l) => l.id === listingId)!;
-  const nightly = nights * listing.price;
-  const service = Math.round(nightly * 0.12);
+  const guests = Math.min(2, listing.guests);
+  const q = quote(listing, nights, guests);
   return {
     id,
     listingId,
@@ -561,10 +668,10 @@ const bk = (
     travelerName,
     checkIn: daysFromNow(start),
     checkOut: daysFromNow(start + nights),
-    guests: Math.min(2, listing.guests),
+    guests,
     nights,
-    total: nightly + listing.cleaningFee + service,
-    breakdown: { nightly, cleaning: listing.cleaningFee, service },
+    total: q.total,
+    breakdown: { nightly: q.base, cleaning: q.cleaning, service: q.service },
     status: "confirmed",
     payment,
     createdAt: daysFromNow(start - 12),
@@ -582,6 +689,9 @@ export const SEED_BOOKINGS: Booking[] = [
   bk("b-8", "l-chalet", "u-jonas", "Yonas Bekele", -60, 3, "cbebirr"),
   bk("b-9", "l-gondar", "u-jonas", "Yonas Bekele", 80, 3),
   bk("b-10", "l-bale", "u-theo", "Dawit Alemu", 14, 4, "cbebirr"),
+  bk("b-11", "e-churches", "u-jonas", "Yonas Bekele", 46, 1),
+  bk("b-12", "s-airport", "u-jonas", "Yonas Bekele", 21, 1, "card"),
+  bk("b-13", "e-coffee", "u-priya", "Selam Girma", 6, 1),
 ];
 
 /* ---------------------------------- reviews --------------------------------- */
@@ -608,5 +718,9 @@ export const SEED_REVIEWS: Review[] = [
   { id: "r21", listingId: "l-danakil", author: "Hanna", date: daysFromNow(-40), rating: 5, text: "Hottest place I've ever been and I'd go back tomorrow. Sleeping under the stars on the salt flat was unreal; our Afar guide was brilliant." },
   { id: "r22", listingId: "l-bale", author: "Robel", date: daysFromNow(-15), rating: 5, text: "Saw three Ethiopian wolves on Sanetti before 8am. Came back to a fire and kitfo. Perfect." },
   { id: "r23", listingId: "l-omo", author: "Eden", date: daysFromNow(-21), rating: 5, text: "The cooperative guides were thoughtful and proud of their valley. Jinka market on Saturday is a must." },
+  { id: "r24", listingId: "e-coffee", author: "Kalkidan", date: daysFromNow(-8), rating: 5, text: "Meron made the whole room smell of roasting beans and frankincense. Three rounds later we knew why it takes two hours — and why nobody minds." },
+  { id: "r25", listingId: "e-churches", author: "Tewodros", date: daysFromNow(-30), rating: 5, text: "Candlelight, chanting and Dawit explaining every carving. Bete Giyorgis at sunrise is something I'll never forget." },
+  { id: "r26", listingId: "s-airport", author: "Lily", date: daysFromNow(-4), rating: 5, text: "Flight landed at 2am and the driver was there with my name and a bottle of water. Easy." },
+  { id: "r27", listingId: "h-piassa", author: "Yared", date: daysFromNow(-19), rating: 5, text: "Beautiful old building, great jazz downstairs and a quiet room upstairs. Perfect base for Piassa." },
   { id: "r18", listingId: "l-farm", author: "Emebet", date: daysFromNow(-57), rating: 4, text: "Idyllic. Rooster is punctual. Would be woken by him again." },
 ];

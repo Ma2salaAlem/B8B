@@ -5,13 +5,14 @@ import { useStore } from "../lib/store";
 import { iso, SEED_REVIEWS } from "../lib/seed";
 import type { DateRange } from "../lib/types";
 import { useLang } from "../lib/i18n";
-import { PAYMENT_METHODS, formatEthRange, type PaymentMethod } from "../lib/ethiopia";
+import { PAYMENT_METHODS, formatEth, formatEthRange, type PaymentMethod } from "../lib/ethiopia";
+import { isStay, kindOf, quote, unitLabel, unitOf } from "../lib/kinds";
 import DatePicker from "../components/DatePicker";
 import StayCard from "../components/StayCard";
 import { EthiopiaChart } from "../components/MapView";
 import { Avatar, Modal, Reveal, Stars, money } from "../components/ui";
 import {
-  AMENITY_ICONS, IBath, IBed, IChevL, IChevR, IHeart, IMinus, IPin, IPlus, IRuler, IStar, IUsers, IX, ICheck,
+  AMENITY_ICONS, IBath, IClock, IBed, IChevL, IChevR, IHeart, IMinus, IPin, IPlus, IRuler, IStar, IUsers, IX, ICheck,
 } from "../components/icons";
 
 export default function Stay() {
@@ -46,7 +47,7 @@ export default function Stay() {
   }, [lightbox, listing]);
 
   const blocked = useMemo(() => {
-    if (!listing) return [];
+    if (!listing || !isStay(listing)) return [];
     const days: string[] = [];
     bookings
       .filter((b) => b.listingId === listing.id && b.status === "confirmed")
@@ -85,15 +86,16 @@ export default function Stay() {
 
   const host = users.find((u) => u.id === listing.hostId);
   const reviews = SEED_REVIEWS.filter((r) => r.listingId === listing.id);
+  const stay = isStay(listing);
+  const unit = unitOf(listing);
+  const kind = kindOf(listing);
   const nights = range.checkIn && range.checkOut ? differenceInDays(parseISO(range.checkOut), parseISO(range.checkIn)) : 0;
-  const nightly = nights * listing.price;
-  const service = Math.round(nightly * 0.12);
-  const total = nightly + listing.cleaningFee + service;
+  const { base: nightly, cleaning, service, total } = quote(listing, nights, guests);
   const fav = isFav(listing.id);
 
   const reserve = () => {
     if (!range.checkIn || !range.checkOut) {
-      toast("info", "Pick your nights on the calendar first.");
+      toast("info", stay ? "Pick your nights on the calendar first." : "Pick a day on the calendar first.");
       return;
     }
     if (!currentUser) {
@@ -103,7 +105,12 @@ export default function Stay() {
     }
     const res = createBooking({ listingId: listing.id, range, guests, payment });
     if (res.ok) {
-      toast("success", `${listing.title} is booked — ${format(parseISO(range.checkIn!), "MMM d")} to ${format(parseISO(range.checkOut!), "MMM d")}.`);
+      toast(
+        "success",
+        stay
+          ? `${listing.title} is booked — ${format(parseISO(range.checkIn!), "MMM d")} to ${format(parseISO(range.checkOut!), "MMM d")}.`
+          : `${listing.title} is booked for ${format(parseISO(range.checkIn!), "EEE, MMM d")}.`
+      );
       navigate("/trips");
     } else {
       toast("error", res.error);
@@ -119,7 +126,7 @@ export default function Stay() {
     }
   };
 
-  const similar = listings.filter((l) => l.id !== listing.id && l.status === "active" && (l.town === listing.town || l.tags.some((t) => listing.tags.includes(t)))).slice(0, 3);
+  const similar = listings.filter((l) => l.id !== listing.id && l.status === "active" && isStay(l) === stay && (l.town === listing.town || l.tags.some((t) => listing.tags.includes(t)))).slice(0, 3);
 
   const shot = (i: number, cls: string, kenburns = false) => {
     const g = listing.gallery[i];
@@ -209,12 +216,18 @@ export default function Stay() {
               </div>
             </div>
             <div className="flex gap-6 text-sm">
-              {[
-                { icon: IUsers, label: count(listing.guests, "guest", "guests") },
-                { icon: IBed, label: count(listing.beds, "bed", "beds") },
-                { icon: IBath, label: count(listing.baths, "bath", "baths") },
-                { icon: IRuler, label: `${listing.sqft.toLocaleString()} sq ft` },
-              ].map(({ icon: Icon, label }) => (
+              {(stay
+                ? [
+                    { icon: IUsers, label: count(listing.guests, "guest", "guests") },
+                    { icon: IBed, label: count(listing.beds, "bed", "beds") },
+                    { icon: IBath, label: count(listing.baths, "bath", "baths") },
+                    { icon: IRuler, label: `${listing.sqft.toLocaleString()} sq ft` },
+                  ]
+                : [
+                    ...(listing.duration ? [{ icon: IClock, label: t(listing.duration) }] : []),
+                    { icon: IUsers, label: `${t("up to")} ${count(listing.guests, "guest", "guests")}` },
+                  ]
+              ).map(({ icon: Icon, label }) => (
                 <span key={label} className="flex items-center gap-2 font-semibold text-pine-800">
                   <Icon className="h-5 w-5 text-pine-600" /> {label}
                 </span>
@@ -223,12 +236,12 @@ export default function Stay() {
           </div>
 
           <section className="border-b border-line py-6">
-            <h2 className="font-display text-xl font-semibold text-pine-950">{t("About this stay")}</h2>
+            <h2 className="font-display text-xl font-semibold text-pine-950">{t(kind === "experience" ? "About this experience" : kind === "service" ? "About this service" : "About this stay")}</h2>
             <p className="mt-3 leading-relaxed text-ink">{listing.description}</p>
           </section>
 
           <section className="border-b border-line py-6">
-            <h2 className="font-display text-xl font-semibold text-pine-950">{t("What this place offers")}</h2>
+            <h2 className="font-display text-xl font-semibold text-pine-950">{t(stay ? "What this place offers" : "What's included")}</h2>
             <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-3 sm:grid-cols-2">
               {listing.amenities.map((a) => {
                 const Icon = AMENITY_ICONS[a];
@@ -308,7 +321,7 @@ export default function Stay() {
             <div className="flex items-baseline justify-between">
               <p className="text-xl">
                 <span className="font-display text-2xl font-bold text-pine-950">{money(listing.price)}</span>
-                <span className="text-ink-soft"> {t("night")}</span>
+                <span className="text-ink-soft"> {t(unitLabel(listing))}</span>
               </p>
               <span className="flex items-center gap-1 text-sm font-semibold">
                 <IStar className="h-3.5 w-3.5 text-marigold-500" />
@@ -317,10 +330,10 @@ export default function Stay() {
             </div>
 
             <div className="mt-5 border-t border-line pt-4">
-              <DatePicker value={range} onChange={setRange} months={2} blocked={blocked} />
+              <DatePicker value={range} onChange={setRange} months={2} blocked={blocked} single={!stay} />
               {range.checkIn && range.checkOut && (
                 <p className="mt-2 rounded-lg bg-marigold-100 px-3 py-2 text-xs font-semibold text-marigold-700">
-                  {t("Ethiopian calendar")}: {formatEthRange(range.checkIn, range.checkOut, lang)}
+                  {t("Ethiopian calendar")}: {stay ? formatEthRange(range.checkIn, range.checkOut, lang) : formatEth(range.checkIn, lang)}
                 </p>
               )}
             </div>
@@ -338,26 +351,36 @@ export default function Stay() {
                 </button>
               </div>
             </div>
-            <p className="mt-1.5 text-right text-xs text-ink-soft">{lang === "am" ? `እስከ ${count(listing.guests, "guest", "guests")} ያስተናግዳል` : `This stay hosts up to ${listing.guests}`}</p>
+            <p className="mt-1.5 text-right text-xs text-ink-soft">{lang === "am" ? `እስከ ${count(listing.guests, "guest", "guests")} ያስተናግዳል` : stay ? `This stay hosts up to ${listing.guests}` : `Groups of up to ${listing.guests}`}</p>
 
             <button
               onClick={reserve}
               className="mt-5 w-full rounded-xl bg-pine-800 py-3.5 text-[15px] font-bold text-paper shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-pine-700 hover:shadow-float active:translate-y-0"
             >
-              {nights > 0 ? (lang === "am" ? `${count(nights, "night", "nights")} ያስይዙ` : `Reserve ${count(nights, "night", "nights")}`) : t("Check availability")}
+              {nights > 0
+                ? stay
+                  ? lang === "am" ? `${count(nights, "night", "nights")} ያስይዙ` : `Reserve ${count(nights, "night", "nights")}`
+                  : t("Reserve")
+                : t(stay ? "Check availability" : "Pick a day")}
             </button>
             <p className="mt-2 text-center text-xs text-ink-soft">{currentUser ? t("You won't be charged yet") : t("Sign-in needed to confirm")}</p>
 
             {nights > 0 && (
               <dl className="fade-in mt-5 space-y-2.5 border-t border-line pt-4 text-sm">
                 <div className="flex justify-between">
-                  <dt className="text-ink-soft underline decoration-dotted underline-offset-4">{money(listing.price)} × {count(nights, "night", "nights")}</dt>
+                  <dt className="text-ink-soft underline decoration-dotted underline-offset-4">{unit === "night"
+                      ? <>{money(listing.price)} × {count(nights, "night", "nights")}</>
+                      : unit === "person"
+                      ? <>{money(listing.price)} × {count(guests, "guest", "guests")}</>
+                      : t("Price per booking")}</dt>
                   <dd className="font-semibold">{money(nightly)}</dd>
                 </div>
-                <div className="flex justify-between">
-                  <dt className="text-ink-soft underline decoration-dotted underline-offset-4">{t("Cleaning fee")}</dt>
-                  <dd className="font-semibold">{money(listing.cleaningFee)}</dd>
-                </div>
+                {cleaning > 0 && (
+                  <div className="flex justify-between">
+                    <dt className="text-ink-soft underline decoration-dotted underline-offset-4">{t("Cleaning fee")}</dt>
+                    <dd className="font-semibold">{money(cleaning)}</dd>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <dt className="text-ink-soft underline decoration-dotted underline-offset-4">{t("Gojo service fee (12%)")}</dt>
                   <dd className="font-semibold">{money(service)}</dd>
@@ -409,7 +432,7 @@ export default function Stay() {
       {/* similar stays */}
       {similar.length > 0 && (
         <section className="mt-16 border-t border-line pt-10">
-          <h2 className="font-display text-2xl font-semibold text-pine-950">{t("More stays nearby")}</h2>
+          <h2 className="font-display text-2xl font-semibold text-pine-950">{t(stay ? "More stays nearby" : "More to do nearby")}</h2>
           <div className="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {similar.map((l, i) => (
               <Reveal key={l.id} delay={i * 90}>

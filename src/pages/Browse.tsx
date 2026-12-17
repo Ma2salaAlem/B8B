@@ -6,10 +6,14 @@ import FilterBar from "../components/FilterBar";
 import StayCard from "../components/StayCard";
 import MapView from "../components/MapView";
 import { Reveal } from "../components/ui";
-import { ICompass, IGrid, IMap, IPin, ISparkle } from "../components/icons";
+import { ICompass, IGrid, IMap, IPin, ISparkle, KIND_ICONS } from "../components/icons";
+import SearchBar from "../components/SearchBar";
+import { KINDS, isStay, kindOf } from "../lib/kinds";
 import { useConcierge } from "../components/Concierge";
 import { useLang } from "../lib/i18n";
 import { TOWNS } from "../lib/seed";
+
+const isStayKind = (k: string) => k === "home" || k === "hotel";
 
 export default function Browse() {
   const { listings, bookings, favorites } = useStore();
@@ -23,6 +27,7 @@ export default function Browse() {
   const results = useMemo(() => {
     const q = s.query.trim().toLowerCase();
     let out = listings.filter((l) => l.status === "active");
+    if (s.kind !== "all") out = out.filter((l) => kindOf(l) === s.kind);
 
     if (q)
       out = out.filter((l) =>
@@ -36,6 +41,7 @@ export default function Browse() {
       const req = { start: parseISO(s.range.checkIn), end: addDays(parseISO(s.range.checkOut), -1) };
       out = out.filter(
         (l) =>
+          !isStay(l) ||
           !bookings.some(
             (b) =>
               b.listingId === l.id &&
@@ -62,7 +68,7 @@ export default function Browse() {
         out = [...out].sort((a, b) => b.reviewCount - a.reviewCount);
     }
     return out;
-  }, [listings, bookings, favorites, s.query, s.category, s.price, s.guests, s.savedOnly, s.range, s.sort]);
+  }, [listings, bookings, favorites, s.kind, s.query, s.category, s.price, s.guests, s.savedOnly, s.range, s.sort]);
 
   const avgRating = useMemo(() => {
     const rated = listings.filter((l) => l.rating > 0);
@@ -74,7 +80,30 @@ export default function Browse() {
       {/* ---- opening band: the highlands themselves ---- */}
       <section className="topo relative overflow-hidden border-b border-line">
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-pine-100/60 via-transparent to-marigold-100/50" />
-        <div className="relative mx-auto max-w-[1500px] px-4 pb-8 pt-10 sm:px-6 lg:px-10 lg:pb-10 lg:pt-14">
+        <div className="relative mx-auto max-w-[1500px] px-4 pb-8 pt-6 sm:px-6 lg:px-10 lg:pb-10 lg:pt-8">
+          {/* Airbnb-style tabs + Where / When / Who */}
+          <nav aria-label={t("What are you looking for?")} className="no-scrollbar -mx-4 flex justify-start gap-1 overflow-x-auto px-4 sm:mx-0 sm:justify-center sm:gap-4 sm:px-0">
+            {([{ id: "all", plural: "All" }, ...KINDS] as { id: "all" | (typeof KINDS)[number]["id"]; plural: string }[]).map((k) => {
+              const Icon = KIND_ICONS[k.id];
+              const active = s.kind === k.id;
+              return (
+                <button
+                  key={k.id}
+                  onClick={() => { s.setKind(k.id); if (k.id !== "all" && !isStayKind(k.id)) s.setCategory("All stays"); }}
+                  aria-pressed={active}
+                  className={`group flex shrink-0 flex-col items-center gap-1 border-b-2 px-3 pb-2 pt-1 transition ${
+                    active ? "border-ink text-ink" : "border-transparent text-ink-soft hover:border-line hover:text-ink"
+                  }`}
+                >
+                  <Icon className={`h-8 w-8 transition-transform duration-300 group-hover:-translate-y-0.5 ${active ? "text-pine-700" : ""}`} />
+                  <span className="text-[13px] font-semibold">{t(k.plural)}</span>
+                </button>
+              );
+            })}
+          </nav>
+          <div className="mb-10 mt-5">
+            <SearchBar />
+          </div>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="mask-line text-xs font-bold tracking-[0.28em] text-pine-600">
@@ -91,7 +120,7 @@ export default function Browse() {
             <dl className="flex gap-8 border-l-2 border-pine-700/30 pl-6">
               <div>
                 <dt className="text-[11px] font-bold tracking-[0.18em] text-ink-soft">{t("STAYS")}</dt>
-                <dd className="font-display text-3xl font-semibold text-pine-800">{listings.filter((l) => l.status === "active").length}</dd>
+                <dd className="font-display text-3xl font-semibold text-pine-800">{listings.filter((l) => l.status === "active" && isStay(l)).length}</dd>
               </div>
               <div>
                 <dt className="text-[11px] font-bold tracking-[0.18em] text-ink-soft">{t("AVG RATING")}</dt>
@@ -112,7 +141,7 @@ export default function Browse() {
 
       {/* mobile map toggle */}
       <div className="mx-auto flex max-w-[1500px] items-center justify-between px-4 pt-4 sm:px-6 lg:hidden">
-        <p className="text-sm text-ink-soft"><span className="font-bold text-ink">{results.length}</span> {t("stays")}</p>
+        <p className="text-sm text-ink-soft"><span className="font-bold text-ink">{results.length}</span> {t("results")}</p>
         <div className="flex overflow-hidden rounded-full border border-line">
           <button onClick={() => setMobileMap(false)} className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold ${!mobileMap ? "bg-pine-800 text-paper" : "bg-paper"}`}>
             <IGrid className="h-3.5 w-3.5" /> {t("Grid")}
@@ -132,7 +161,7 @@ export default function Browse() {
                 <ICompass className="h-10 w-10 text-pine-400" />
                 <h2 className="mt-4 font-display text-2xl font-semibold text-pine-900">{t("Nothing on the chart here")}</h2>
                 <p className="mt-2 max-w-sm text-sm text-ink-soft">
-                  No stays match that combination of filters. Loosen the price range or clear your dates — the highlands are patient.
+                  Nothing matches that combination of filters. Loosen the price range or clear your dates — the highlands are patient.
                 </p>
                 <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                   <button onClick={s.reset} className="rounded-full bg-pine-800 px-6 py-2.5 text-sm font-bold text-paper transition hover:bg-pine-700">
