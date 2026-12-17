@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useStore } from "../lib/store";
 import { IGoogle, ILock, ILogo, IMail, IStar, IUsers } from "../components/icons";
+import shorePhoto from "../assets/stays/beach.jpg";
 
 type Mode = "signin" | "signup";
 
@@ -169,7 +170,7 @@ export default function Auth() {
       {/* image side */}
       <div className="relative hidden overflow-hidden lg:block">
         <img
-          src="https://image.qwenlm.ai/generated-images/19af859e-08df-48ad-83d7-79f809c92d7c/_result.png"
+          src={shorePhoto}
           alt="Chamo Shore House above the water at Arba Minch"
           className="kenburns h-full w-full object-cover"
         />
