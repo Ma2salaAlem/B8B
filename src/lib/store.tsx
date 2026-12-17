@@ -12,7 +12,7 @@ import { SEED_BOOKINGS, SEED_LISTINGS, SEED_USERS, daysFromNow, hash, iso } from
 import type { Booking, DateRange, Listing, ToastMsg, User } from "./types";
 import type { PaymentMethod } from "./ethiopia";
 
-const V = "haven.v5"; // v5: prices in Birr, new towns and amenities
+const V = "gojo.v6"; // v6: app renamed Haven → Gojo (fresh storage keys)
 const LS = {
   users: `${V}.users`,
   listings: `${V}.listings`,
@@ -143,7 +143,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       };
       setUsers((u) => [...u, user]);
       setSessionId(user.id);
-      toast("success", `Welcome to Haven, ${user.name.split(" ")[0]}!`);
+      toast("success", `Welcome to Gojo, ${user.name.split(" ")[0]}!`);
       return null;
     },
     [users, toast]
@@ -230,7 +230,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         createdAt: iso(new Date()),
       };
       setListings((l) => [listing, ...l]);
-      toast("success", `"${listing.title}" is live on Haven.`);
+      toast("success", `"${listing.title}" is live on Gojo.`);
       return listing;
     },
     [currentUser, toast]

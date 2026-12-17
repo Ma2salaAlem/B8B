@@ -154,10 +154,10 @@ export default function Auth() {
           <div className="mt-6 rounded-xl border border-dashed border-pine-300 bg-pine-50/60 p-4">
             <p className="text-xs font-bold tracking-widest text-pine-700">DEMO ACCOUNTS — ONE CLICK</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              <button onClick={() => fill("host@haven.demo", "buna-gebeta-8")} className="rounded-full border border-pine-300 bg-paper px-4 py-2 text-xs font-bold text-pine-800 transition hover:bg-pine-800 hover:text-paper">
+              <button onClick={() => fill("host@gojo.demo", "buna-gebeta-8")} className="rounded-full border border-pine-300 bg-paper px-4 py-2 text-xs font-bold text-pine-800 transition hover:bg-pine-800 hover:text-paper">
                 Meron · Superhost
               </button>
-              <button onClick={() => fill("traveler@haven.demo", "teff-injera-4")} className="rounded-full border border-pine-300 bg-paper px-4 py-2 text-xs font-bold text-pine-800 transition hover:bg-pine-800 hover:text-paper">
+              <button onClick={() => fill("traveler@gojo.demo", "teff-injera-4")} className="rounded-full border border-pine-300 bg-paper px-4 py-2 text-xs font-bold text-pine-800 transition hover:bg-pine-800 hover:text-paper">
                 Yonas · Traveller
               </button>
             </div>

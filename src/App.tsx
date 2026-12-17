@@ -29,14 +29,14 @@ function NotFound() {
       <h1 className="mt-2 font-display text-3xl font-semibold text-pine-950">Off the chart, friend.</h1>
       <p className="mt-3 text-ink-soft">That page isn't on our survey of Ethiopia. Let's get you back on the trail.</p>
       <Link to="/" className="mt-6 inline-block rounded-full bg-pine-800 px-7 py-3 text-sm font-bold text-paper transition hover:bg-pine-700">
-        Back to Haven
+        Back to Gojo
       </Link>
     </div>
   );
 }
 
 function Footer() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <footer className="topo relative mt-16 bg-pine-950 text-pine-100">
       <div className="tibeb" aria-hidden="true" />
@@ -45,7 +45,7 @@ function Footer() {
           <div>
             <div className="flex items-center gap-2.5">
               <ILogo className="h-9 w-9" />
-              <span className="font-display text-2xl font-semibold text-paper">Haven</span>
+              <span className="font-display text-2xl font-semibold text-paper">{lang === "am" ? "ጎጆ" : "Gojo"}</span>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-pine-200">
               {t("footer.tagline")}
@@ -85,7 +85,7 @@ function Footer() {
           </div>
         </div>
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-pine-800 pt-6 text-xs text-pine-300">
-          <p>© 2026 Haven Stays Cooperative · 9.1° N, on the roof of Africa · Prices in Ethiopian Birr (ETB)</p>
+          <p>© 2026 Gojo Stays Cooperative · 9.1° N, on the roof of Africa · Prices in Ethiopian Birr (ETB)</p>
           <p className="flex items-center gap-2">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-marigold-400" />
             All systems charted · React + TS + Tailwind, PostgreSQL-ready

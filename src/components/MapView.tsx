@@ -149,7 +149,7 @@ export function EthiopiaChart({ children }: { children?: React.ReactNode }) {
         ))}
       </g>
 
-      {/* haven towns */}
+      {/* gojo towns */}
       {TOWNS.map((t) => (
         <g key={t.name}>
           <circle cx={t.x} cy={t.y} r="5" fill="#16241D" />
@@ -171,7 +171,7 @@ export function EthiopiaChart({ children }: { children?: React.ReactNode }) {
           THE ETHIOPIAN HIGHLANDS
         </text>
         <text x="718" y="90" fontSize="11" fill="#51625A" style={{ fontFamily: "Outfit, sans-serif", letterSpacing: "0.14em" }}>
-          SURVEY OF HAVEN STAYS · 1:4,500,000
+          SURVEY OF GOJO STAYS · 1:4,500,000
         </text>
       </g>
 

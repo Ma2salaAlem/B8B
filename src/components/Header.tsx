@@ -55,10 +55,10 @@ export default function Header() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1500px] items-center gap-3 px-4 sm:px-6 lg:h-[72px] lg:px-10">
-        <Link to="/" className="group flex items-center gap-2.5" aria-label="Haven home">
+        <Link to="/" className="group flex items-center gap-2.5" aria-label="Gojo home">
           <ILogo className="h-9 w-9 transition-transform duration-300 group-hover:-rotate-6" />
           <span className="font-display text-[26px] font-semibold tracking-tight text-pine-800">
-            Haven
+            {lang === "am" ? "ጎጆ" : "Gojo"}
           </span>
         </Link>
 

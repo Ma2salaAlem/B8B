@@ -111,7 +111,7 @@ export const SEED_USERS: User[] = [
   {
     id: "u-maya",
     name: "Meron Tadesse",
-    email: "host@haven.demo",
+    email: "host@gojo.demo",
     passHash: hash("buna-gebeta-8"),
     provider: "email",
     hue: 152,
@@ -121,15 +121,15 @@ export const SEED_USERS: User[] = [
   {
     id: "u-jonas",
     name: "Yonas Bekele",
-    email: "traveler@haven.demo",
+    email: "traveler@gojo.demo",
     passHash: hash("teff-injera-4"),
     provider: "email",
     hue: 32,
     joined: "2021-09-03",
   },
-  { id: "u-theo", name: "Dawit Alemu", email: "dawit@haven.demo", passHash: hash("x"), provider: "email", hue: 210, superhost: true, joined: "2018-06-21" },
-  { id: "u-priya", name: "Selam Girma", email: "selam@haven.demo", passHash: hash("x"), provider: "email", hue: 268, joined: "2020-01-15" },
-  { id: "u-elena", name: "Hana Tesfaye", email: "hana@haven.demo", passHash: hash("x"), provider: "email", hue: 355, superhost: true, joined: "2017-11-02" },
+  { id: "u-theo", name: "Dawit Alemu", email: "dawit@gojo.demo", passHash: hash("x"), provider: "email", hue: 210, superhost: true, joined: "2018-06-21" },
+  { id: "u-priya", name: "Selam Girma", email: "selam@gojo.demo", passHash: hash("x"), provider: "email", hue: 268, joined: "2020-01-15" },
+  { id: "u-elena", name: "Hana Tesfaye", email: "hana@gojo.demo", passHash: hash("x"), provider: "email", hue: 355, superhost: true, joined: "2017-11-02" },
 ];
 
 /* --------------------------------- listings --------------------------------- */
