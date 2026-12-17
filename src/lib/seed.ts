@@ -1,22 +1,33 @@
 import { addDays, format } from "date-fns";
 import type { Booking, Listing, Review, User } from "./types";
 import type { PaymentMethod } from "./ethiopia";
+import aframeImg from "../assets/stays/aframe.jpg";
+import loftImg from "../assets/stays/loft.jpg";
+import beachImg from "../assets/stays/beach.jpg";
+import treehouseImg from "../assets/stays/treehouse.jpg";
+import villaImg from "../assets/stays/villa.jpg";
+import chaletImg from "../assets/stays/chalet.jpg";
+import casitaImg from "../assets/stays/casita.jpg";
+import houseboatImg from "../assets/stays/houseboat.jpg";
+import farmhouseImg from "../assets/stays/farmhouse.jpg";
+import glassImg from "../assets/stays/glass.jpg";
 
 export const iso = (d: Date) => format(d, "yyyy-MM-dd");
 export const daysFromNow = (n: number) => iso(addDays(new Date(), n));
 
 /* ---------------------------------- images --------------------------------- */
+// Stored in the repo (src/assets/stays) so the site never depends on an outside image host.
 const IMG = {
-  aframe: "https://image.qwenlm.ai/generated-images/0d9123ac-4f52-4035-b11e-cce6aabe680b/_result.png",
-  loft: "https://image.qwenlm.ai/generated-images/6dc1a153-d6d0-4954-aa5e-1ffd21334140/_result.png",
-  beach: "https://image.qwenlm.ai/generated-images/19af859e-08df-48ad-83d7-79f809c92d7c/_result.png",
-  treehouse: "https://image.qwenlm.ai/generated-images/7507c55b-1b39-4c49-849b-0b73349a5c01/_result.png",
-  villa: "https://image.qwenlm.ai/generated-images/35e769af-6c99-446a-9b21-f7b8d432db85/_result.png",
-  chalet: "https://image.qwenlm.ai/generated-images/eb58db7a-655a-4088-bb6c-61a47d6251ca/_result.png",
-  casita: "https://image.qwenlm.ai/generated-images/5a092472-92d5-45ec-9f8c-a2089283873b/_result.png",
-  houseboat: "https://image.qwenlm.ai/generated-images/2eed9ac6-0733-44c5-97e1-788cb7fd5d93/_result.png",
-  farmhouse: "https://image.qwenlm.ai/generated-images/41f2b310-f95e-4f4e-9ba8-5029d3c2296c/_result.png",
-  glass: "https://image.qwenlm.ai/generated-images/90a3e478-de91-41e0-849b-1495d32d12c8/_result.png",
+  aframe: aframeImg,
+  loft: loftImg,
+  beach: beachImg,
+  treehouse: treehouseImg,
+  villa: villaImg,
+  chalet: chaletImg,
+  casita: casitaImg,
+  houseboat: houseboatImg,
+  farmhouse: farmhouseImg,
+  glass: glassImg,
 };
 
 export const PHOTO_POOL: { src: string; label: string }[] = [

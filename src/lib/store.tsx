@@ -93,7 +93,13 @@ const galleryFor = (src: string, noun: string) => [
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<User[]>(() => load(LS.users, SEED_USERS));
-  const [listings, setListings] = useState<Listing[]>(() => load(LS.listings, SEED_LISTINGS));
+  const [listings, setListings] = useState<Listing[]>(() =>
+    // seed photos are bundled assets whose URLs change between builds — always take them from the seed
+    load(LS.listings, SEED_LISTINGS).map((l) => {
+      const seed = SEED_LISTINGS.find((x) => x.id === l.id);
+      return seed ? { ...l, photo: seed.photo, gallery: seed.gallery } : l;
+    })
+  );
   const [bookings, setBookings] = useState<Booking[]>(() => load(LS.bookings, SEED_BOOKINGS));
   const [sessionId, setSessionId] = useState<string | null>(() => load<string | null>(LS.session, null));
   const [favorites, setFavorites] = useState<string[]>(() => load(LS.favs, ["l-tree", "l-beach"]));
