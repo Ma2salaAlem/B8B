@@ -1,12 +1,12 @@
 import { TiletBorder } from "./TiletBorder";
 import { useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
-import { photo, stays, type Stay } from "../lib/stays";
+import { imagePath, photo, stays, type Stay } from "../lib/stays";
 import { useLocale } from "../lib/locale";
 import { Weave } from "./Shared";
 
 const scenes = [
-  { id: 9, image: "/images/simien.webp" },
+  { id: 9, image: imagePath("simien") },
   { id: 3, image: photo(3) },
   { id: 1, image: photo(1, 2) },
 ];

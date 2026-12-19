@@ -1,6 +1,6 @@
 import type { Label } from "./stays";
 
-export const travelPhoto = (name: string) => "/images/" + name + ".webp";
+export { imagePath as travelPhoto } from "./stays";
 export const regions = {
   addis: ["Addis Ababa", "አዲስ አበባ"],
   oromia: ["Oromia", "ኦሮሚያ"],

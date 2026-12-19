@@ -291,4 +291,5 @@ export const stays: Stay[] = [
   },
 ];
 export const destinations = [...new Set(stays.map((s) => s.city))];
-export const photo = (id: number, index = 0) => `/images/${id}-${index}.webp`;
+export const imagePath = (name: string) => `${process.env.NEXT_PUBLIC_BASE_PATH || ""}/images/${name}.webp`;
+export const photo = (id: number, index = 0) => imagePath(`${id}-${index}`);

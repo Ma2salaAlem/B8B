@@ -21,15 +21,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run build
+          cache-dependency-path: Gojo/package-lock.json
       - uses: actions/configure-pages@v5
+        id: pages
+      - run: npm ci
+        working-directory: Gojo
+      - run: npm run build
+        working-directory: Gojo
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: Gojo/out
 
   deploy:
     needs: build
