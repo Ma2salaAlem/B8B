@@ -1,5 +1,6 @@
 import { addDays, endOfMonth, format, parseISO } from "date-fns";
 import type { Booking, Listing } from "./types";
+import { isStay } from "./kinds";
 import { birr } from "./ethiopia";
 
 /* ------------------------------------------------------------------ */
@@ -268,7 +269,7 @@ function evaluate(l: Listing, f: ParsedFilters, bookings: Booking[]): { score: n
 
 export function searchListings(listings: Listing[], f: ParsedFilters, bookings: Booking[]) {
   const scored = listings
-    .filter((l) => l.status === "active")
+    .filter((l) => l.status === "active" && isStay(l))
     .map((l) => ({ l, ...evaluate(l, f, bookings) }))
     .filter((x) => x.ok)
     .sort((a, b) => b.score - a.score || b.l.rating - a.l.rating);

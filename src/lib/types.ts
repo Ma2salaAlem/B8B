@@ -17,8 +17,14 @@ export interface GalleryShot {
   pos: string; // css object-position
 }
 
+export type ListingKind = "home" | "hotel" | "experience" | "service";
+
 export interface Listing {
   id: string;
+  /** missing on listings saved before kinds existed — read it with kindOf() */
+  kind?: ListingKind;
+  /** experiences and services: e.g. "3 hours" */
+  duration?: string;
   hostId: string;
   title: string;
   type: string;

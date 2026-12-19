@@ -3,7 +3,8 @@ import { Link, Navigate } from "react-router-dom";
 import { format, parseISO } from "date-fns";
 import { useStore } from "../lib/store";
 import { useLang } from "../lib/i18n";
-import { formatEthRange, paymentLabel } from "../lib/ethiopia";
+import { formatEth, formatEthRange, paymentLabel } from "../lib/ethiopia";
+import { isStay } from "../lib/kinds";
 import { Avatar, Modal, Reveal, money } from "../components/ui";
 import { ICalendar, IPin, IUsers, IArrowR, ITrash } from "../components/icons";
 
@@ -36,6 +37,8 @@ export default function Trips() {
 
   const rows = buckets[tab];
   const cancelling = bookings.find((b) => b.id === cancelId);
+  const cancellingListing = cancelling ? listings.find((l) => l.id === cancelling.listingId) : undefined;
+  const cancellingStay = cancellingListing ? isStay(cancellingListing) : true;
 
   const pill: Record<Tab, string> = {
     upcoming: "bg-pine-100 text-pine-800",
@@ -98,13 +101,14 @@ export default function Trips() {
             const listing = listings.find((l) => l.id === b.listingId);
             if (!listing) return null;
             const isPast = parseISO(b.checkOut) < today;
+            const stay = isStay(listing);
             return (
               <Reveal key={b.id} delay={i * 70} as="article">
                 <div className={`flex flex-col gap-5 rounded-xl border border-line bg-paper p-4 shadow-sm transition hover:shadow-lift sm:flex-row sm:items-center ${b.status === "cancelled" ? "opacity-70" : ""}`}>
                   <Link to={`/stay/${listing.id}`} className="group relative block h-44 shrink-0 overflow-hidden rounded-lg sm:h-32 sm:w-48">
                     <img src={listing.photo} alt={listing.title} className={`h-full w-full object-cover transition duration-700 group-hover:scale-105 ${b.status === "cancelled" ? "grayscale" : ""}`} />
                     <span className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[11px] font-bold capitalize ${pill[b.status === "cancelled" ? "cancelled" : isPast ? "past" : "upcoming"]}`}>
-                      {b.status === "cancelled" ? t("Cancelled") : isPast ? t("Stayed") : t("Upcoming")}
+                      {b.status === "cancelled" ? t("Cancelled") : isPast ? t(stay ? "Stayed" : "Done") : t("Upcoming")}
                     </span>
                   </Link>
                   <div className="min-w-0 flex-1">
@@ -113,11 +117,11 @@ export default function Trips() {
                     </Link>
                     <p className="text-sm text-ink-soft">{listing.type} · {listing.town}</p>
                     <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-ink">
-                      <span className="flex items-center gap-1.5"><ICalendar className="h-4 w-4 text-pine-600" /> {format(parseISO(b.checkIn), "MMM d")} – {format(parseISO(b.checkOut), "MMM d, yyyy")}</span>
-                      <span className="flex items-center gap-1.5"><IUsers className="h-4 w-4 text-pine-600" /> {count(b.guests, "guest", "guests")} · {count(b.nights, "night", "nights")}</span>
+                      <span className="flex items-center gap-1.5"><ICalendar className="h-4 w-4 text-pine-600" /> {stay ? `${format(parseISO(b.checkIn), "MMM d")} – ${format(parseISO(b.checkOut), "MMM d, yyyy")}` : format(parseISO(b.checkIn), "EEE, MMM d, yyyy")}</span>
+                      <span className="flex items-center gap-1.5"><IUsers className="h-4 w-4 text-pine-600" /> {count(b.guests, "guest", "guests")}{stay ? <> · {count(b.nights, "night", "nights")}</> : listing.duration ? <> · {t(listing.duration)}</> : null}</span>
                     </div>
                     <p className="mt-1 text-xs text-ink-soft">
-                      {formatEthRange(b.checkIn, b.checkOut, lang)}
+                      {stay ? formatEthRange(b.checkIn, b.checkOut, lang) : formatEth(b.checkIn, lang)}
                       {b.payment && <> · {t("Paid with")} <span className="font-semibold text-ink">{paymentLabel(b.payment)}</span></>}
                     </p>
                   </div>
@@ -146,9 +150,11 @@ export default function Trips() {
           <div className="p-7">
             <h2 className="font-display text-2xl font-semibold text-pine-950">Cancel this trip?</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-              You'd give up <span className="font-bold text-ink">{cancelling.nights} nights</span> at{" "}
-              {listings.find((l) => l.id === cancelling.listingId)?.title} (
-              {format(parseISO(cancelling.checkIn), "MMM d")} – {format(parseISO(cancelling.checkOut), "MMM d")}).
+              You'd give up {cancellingStay ? <span className="font-bold text-ink">{cancelling.nights} nights</span> : "your booking"} at{" "}
+              {cancellingListing?.title} (
+              {cancellingStay
+                ? `${format(parseISO(cancelling.checkIn), "MMM d")} – ${format(parseISO(cancelling.checkOut), "MMM d")}`
+                : format(parseISO(cancelling.checkIn), "MMM d")}).
               The dates open back up for other travellers immediately, and the {money(cancelling.total)} hold is released.
             </p>
             <div className="mt-6 flex justify-end gap-3">

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import {
+  addDays,
   addMonths,
   eachDayOfInterval,
   endOfMonth,
@@ -22,11 +23,14 @@ export default function DatePicker({
   onChange,
   months = 2,
   blocked = [],
+  single = false,
 }: {
   value: DateRange;
   onChange: (r: DateRange) => void;
   months?: 1 | 2;
   blocked?: string[];
+  /** pick one day (experiences, services): stored as that day → next day */
+  single?: boolean;
 }) {
   const today = useMemo(() => startOfDayLocal(new Date()), []);
   const [offset, setOffset] = useState(0);
@@ -40,6 +44,7 @@ export default function DatePicker({
   const pick = (d: Date) => {
     const dIso = iso(d);
     if (blockedSet.has(dIso)) return;
+    if (single) return onChange({ checkIn: dIso, checkOut: iso(addDays(d, 1)) });
     if (!start || (start && end)) onChange({ checkIn: dIso, checkOut: null });
     else if (d > start) onChange({ checkIn: value.checkIn!, checkOut: dIso });
     else onChange({ checkIn: dIso, checkOut: null });
@@ -68,8 +73,8 @@ export default function DatePicker({
             const isBlocked = blockedSet.has(dIso);
             const disabled = past || isBlocked || !isSameMonth(d, monthDate);
             const isStart = start ? isSameDay(d, start) : false;
-            const isEnd = end ? isSameDay(d, end) : false;
-            const effEnd = end ?? previewEnd;
+            const isEnd = !single && end ? isSameDay(d, end) : false;
+            const effEnd = single ? null : end ?? previewEnd;
             const inRange =
               !!start && !!effEnd && d > start && d < effEnd && !isBlocked;
 
@@ -126,7 +131,11 @@ export default function DatePicker({
         {monthNodes}
       </div>
       <p className="mt-3 text-center text-xs text-ink-soft">
-        {start && !end
+        {single
+          ? start
+            ? format(start, "EEE, MMM d")
+            : "Pick a day"
+          : start && !end
           ? "Now pick a check-out night"
           : start && end
           ? `${format(start, "MMM d")} → ${format(end, "MMM d")}`

@@ -6,6 +6,7 @@ import { useLang } from "../lib/i18n";
 import { AMENITIES, PHOTO_POOL, TOWNS, townCoords } from "../lib/seed";
 import { EthiopiaChart } from "../components/MapView";
 import { Avatar, Counter, Reveal, Stars, Toggle, money } from "../components/ui";
+import { unitOf } from "../lib/kinds";
 import {
   IArrowR, IBanknote, ICalendar, IEye, IGauge, ILogo, IPencil, IPin, IPlus, IStar, IX, ICheck,
 } from "../components/icons";
@@ -153,7 +154,7 @@ export default function Host() {
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-5">
-                  <PriceCell price={l.price} onCommit={(p) => { updateListing(l.id, { price: p }); toast("success", `${l.title} is now ${money(p)} a night.`); }} />
+                  <PriceCell price={l.price} unit={unitOf(l)} onCommit={(p) => { updateListing(l.id, { price: p }); toast("success", `${l.title} is now ${money(p)} ${unitOf(l) === "night" ? "a night" : unitOf(l) === "person" ? "a person" : "a booking"}.`); }} />
                   <div className="flex items-center gap-2.5">
                     <span className={`text-xs font-bold ${l.status === "active" ? "text-pine-700" : "text-ink-soft"}`}>
                       {l.status === "active" ? "Live" : "Paused"}
@@ -228,7 +229,7 @@ export default function Host() {
 }
 
 /* ------------------------------ inline price edit ------------------------------ */
-function PriceCell({ price, onCommit }: { price: number; onCommit: (p: number) => void }) {
+function PriceCell({ price, unit, onCommit }: { price: number; unit: string; onCommit: (p: number) => void }) {
   const [editing, setEditing] = useState(false);
   const [val, setVal] = useState(String(price));
 
@@ -241,8 +242,8 @@ function PriceCell({ price, onCommit }: { price: number; onCommit: (p: number) =
 
   if (!editing)
     return (
-      <button onClick={() => { setVal(String(price)); setEditing(true); }} className="group flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-bold transition hover:border-pine-400" title="Edit nightly price">
-        {money(price)}<span className="text-xs font-normal text-ink-soft">/ night</span>
+      <button onClick={() => { setVal(String(price)); setEditing(true); }} className="group flex items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-bold transition hover:border-pine-400" title="Edit price">
+        {money(price)}<span className="text-xs font-normal text-ink-soft">/ {unit}</span>
         <IPencil className="h-3.5 w-3.5 text-pine-600 opacity-0 transition group-hover:opacity-100" />
       </button>
     );
