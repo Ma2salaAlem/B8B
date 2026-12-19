@@ -36,8 +36,16 @@ export default function BookingDrawer({
   const [method, payWith] = useState(methods[0].name);
   const [reference, setReference] = useState("");
   const body = useRef<HTMLDivElement>(null);
+  const arrival = useRef<HTMLInputElement>(null);
+  const departure = useRef<HTMLInputElement>(null);
   const blocked = !available(stay, { start, end }, trips);
   const { count, room, fee, total } = quote(stay, { start, end });
+  const ready = count > 0 && !blocked && start >= today;
+  function chooseDates() {
+    const field = start >= today && !blocked ? departure.current : arrival.current;
+    field?.scrollIntoView({ block: "center" });
+    field?.focus({ preventScroll: true });
+  }
   const title =
     stage === "stay"
       ? t("Stay details", "የማረፊያ ዝርዝር")
@@ -120,13 +128,14 @@ export default function BookingDrawer({
                   })}
                 </div>
                 <hr />
-                <div className="flex items-baseline gap-1">
+                <div className="stay-rate flex items-baseline gap-1">
                   <h2>{money(stay.price, usd)}</h2> / {t("night", "ሌሊት")}
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="date-field">
                     {t("Check-in", "መግቢያ")}
                     <input
+                      ref={arrival}
                       type="date"
                       min={today}
                       value={start}
@@ -140,6 +149,7 @@ export default function BookingDrawer({
                   <label className="date-field">
                     {t("Check-out", "መውጫ")}
                     <input
+                      ref={departure}
                       type="date"
                       disabled={!start}
                       min={start ? dayAfter(start) : today}
@@ -169,7 +179,7 @@ export default function BookingDrawer({
                 )}
               </>
             )}
-            {count > 0 && !blocked && start >= today && (
+            {ready && (
               <div className="breakdown" aria-live="polite">
                 <p>
                   <span>
@@ -203,9 +213,21 @@ export default function BookingDrawer({
                 "ለሙከራ ብቻ። ክፍያ አይፈጸምም፤ እውነተኛ ቦታም አይያዝም።",
               )}
             </p>
+            {stage === "stay" && (
+              <div className="stay-action phone-only">
+                <div>
+                  <small>{ready ? t("Total", "ጠቅላላ") : t("Per night", "በሌሊት")}</small>
+                  <strong>{money(ready ? total : stay.price, usd)}</strong>
+                </div>
+                <button className="primary" onClick={ready ? () => move("pay") : chooseDates}>
+                  {ready ? t("Checkout", "ወደ ክፍያ") : t("Select dates", "ቀኖችን ይምረጡ")}
+                  <ArrowRight size={17} />
+                </button>
+              </div>
+            )}
             <button
-              className="primary w-full"
-              disabled={!count || blocked || start < today}
+              className={`primary w-full ${stage === "stay" ? "desktop-stay-action" : ""}`}
+              disabled={!ready}
               onClick={() => (stage === "stay" ? move("pay") : confirm())}
             >
               {stage === "pay"

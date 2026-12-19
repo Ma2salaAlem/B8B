@@ -1,9 +1,16 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { initialTheme } from "../lib/theme";
 import "./globals.css";
 import "./travel.css";
 import "./account.css";
+import "./mobile.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "Gojo — Stays, events & tours in Ethiopia",

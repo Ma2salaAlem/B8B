@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
 import { imagePath, photo, stays, type Stay } from "../lib/stays";
 import { useLocale } from "../lib/locale";
 import { Weave } from "./Shared";
+import { useSwipe } from "./useSwipe";
 
 const scenes = [
   { id: 9, image: imagePath("simien") },
@@ -18,11 +19,13 @@ export default function Hero({
   onVisit: (s: Stay) => void;
 }) {
   const [index, show] = useState(0);
+  const next = (delta: number) => show((n) => (n + delta + scenes.length) % scenes.length);
+  const swipe = useSwipe(next);
   const { t, label, am } = useLocale();
   const scene = scenes[index];
   const stay = stays.find((s) => s.id === scene.id)!;
   return (
-    <section className="hero">
+    <section className="hero" {...swipe}>
       <div className="landscape">
         <img
           key={scene.id}
@@ -58,13 +61,13 @@ export default function Hero({
           </button>
           <button
             aria-label={t("Previous destination", "ያለፈው መዳረሻ")}
-            onClick={() => show((index + scenes.length - 1) % scenes.length)}
+            onClick={() => next(-1)}
           >
             <ChevronLeft size={18} />
           </button>
           <button
             aria-label={t("Next destination", "ቀጣይ መዳረሻ")}
-            onClick={() => show((index + 1) % scenes.length)}
+            onClick={() => next(1)}
           >
             <ChevronRight size={18} />
           </button>

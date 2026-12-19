@@ -1181,9 +1181,20 @@ footer svg {
   }
   .mobile-search {
     display: flex;
-    gap: 14px;
-    padding: 0 23px;
+    gap: 12px;
+    padding: 0 8px 0 18px;
     background: #fffffff5;
+  }
+  .mobile-search .search-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    margin-left: auto;
+    width: 44px;
+    height: 44px;
+    background: var(--action);
+    color: var(--on-action);
+    border-radius: 50%;
   }
   .mobile-search > svg {
     color: var(--color-forest);
@@ -1301,64 +1312,12 @@ footer svg {
   .wrap {
     width: 91%;
   }
-  .nav-inner {
-    display: flex;
-    justify-content: space-between;
-    height: 64px;
-  }
-  .nav-inner nav {
-    display: none;
-  }
   .wordmark {
     gap: 5px;
   }
   .tools {
     font-size: 12px;
     gap: 7px;
-  }
-  .tools .account {
-    padding: 4px 5px 4px 10px;
-    gap: 7px;
-  }
-  .account > svg {
-    display: block;
-    width: 16px;
-  }
-  .account span {
-    width: 27px;
-    height: 27px;
-  }
-  .account span svg {
-    width: 15px;
-  }
-  .hero-inner {
-    height: 342px;
-    padding-bottom: 72px;
-  }
-  .hero-copy > svg {
-    width: 78px;
-    margin-bottom: 12px;
-  }
-  .hero-copy h1 {
-    font-size: clamp(42px, 8.2vw, 51px);
-  }
-  .hero-copy p {
-    max-width: 265px;
-    line-height: 1.5;
-    margin-top: 13px;
-    font-size: 14px;
-    text-wrap: balance;
-  }
-  .landscape img {
-    object-position: 72% center;
-  }
-  .landscape:after {
-    background:
-      linear-gradient(90deg, #081e18a1, #09190e21 95%), linear-gradient(0deg, #09170c55, transparent 52%);
-  }
-  .scenes {
-    gap: 6px;
-    bottom: 54px;
   }
   .category-line {
     gap: 9px;
@@ -1451,27 +1410,8 @@ footer svg {
   .card-body {
     gap: 6px;
   }
-  .tools > button {
-    padding: 8px 2px;
-  }
   .mobile-form .dates-pop {
     padding: 12px;
-  }
-  .hero-inner {
-    height: 332px;
-  }
-  .hero-copy h1 {
-    font-size: clamp(38px, 10.6vw, 50px);
-  }
-  .scenes {
-    left: 0;
-    right: 0;
-  }
-  .scenes .scene-label {
-    margin-right: auto;
-  }
-  .landscape img {
-    object-position: 75% center;
   }
   .sorting > svg:first-child {
     display: none;
@@ -1484,17 +1424,8 @@ footer svg {
   .results-head h2 {
     font-size: 21px;
   }
-  :lang(am) .hero-copy h1 {
-    font-size: 34px;
-  }
 }
 @media (max-width: 370px) {
-  .tools .account > svg {
-    display: none;
-  }
-  .tools .account {
-    padding: 3px;
-  }
   .wordmark {
     font-size: 22px;
   }

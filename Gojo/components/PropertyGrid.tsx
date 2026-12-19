@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { useSwipe } from "./useSwipe";
 import { BadgeCheck, ChevronLeft, ChevronRight, Heart, MapPin, Star } from "lucide-react";
 import { perks, photo, type Stay } from "../lib/stays";
 import { useLocale } from "../lib/locale";
@@ -7,9 +8,8 @@ type GalleryProps = { stay: Stay; saved: boolean; toggle: () => void; visit?: ()
 export function Gallery({ stay, saved, toggle, visit }: GalleryProps) {
   const { t, label } = useLocale();
   const [index, show] = useState(0);
-  const x = useRef<number | null>(null);
-  const swipe = useRef(false);
   const next = (delta: number) => show((n) => (n + delta + 3) % 3);
+  const swipe = useSwipe(next);
   return (
     <div
       className="gallery"
@@ -18,19 +18,7 @@ export function Gallery({ stay, saved, toggle, visit }: GalleryProps) {
         if (e.key === "ArrowLeft") next(-1);
         if (e.key === "ArrowRight") next(1);
       }}
-      onTouchStart={(e) => {
-        x.current = e.touches[0].clientX;
-        swipe.current = false;
-      }}
-      onTouchEnd={(e) => {
-        if (x.current === null) return;
-        const diff = x.current - e.changedTouches[0].clientX;
-        if (Math.abs(diff) > 45) {
-          swipe.current = true;
-          next(diff > 0 ? 1 : -1);
-        }
-        x.current = null;
-      }}
+      {...swipe}
     >
       <img
         key={index}
@@ -43,13 +31,7 @@ export function Gallery({ stay, saved, toggle, visit }: GalleryProps) {
         <button
           className="absolute inset-0"
           aria-label={label(stay.title) + ", " + label(stay.city)}
-          onClick={() => {
-            if (!swipe.current) visit();
-            swipe.current = false;
-          }}
-          onPointerDown={() => {
-            swipe.current = false;
-          }}
+          onClick={visit}
         />
       )}
       <button

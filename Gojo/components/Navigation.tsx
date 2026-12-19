@@ -50,6 +50,8 @@ export default function Navigation({ page, go }: { page: Page; go: (p: Page) => 
     { id: "explore", name: t("Stays", "ማረፊያዎች"), Icon: BedDouble },
     { id: "events", name: t("Events", "ሁነቶች"), Icon: CalendarDays },
     { id: "tours", name: t("Tours", "ጉዞዎች"), Icon: Map },
+    { id: "saved", name: t("Saved", "የተቀመጡ"), Icon: Heart },
+    { id: "trips", name: t("Bookings", "የያዝኳቸው"), Icon: BriefcaseBusiness },
   ] as const;
   const personal = [
     { id: "trips", name: t("My Bookings", "የያዝኳቸው ቦታዎች"), Icon: BriefcaseBusiness },
@@ -69,7 +71,12 @@ export default function Navigation({ page, go }: { page: Page; go: (p: Page) => 
         </button>
         <nav aria-label={t("Main navigation", "ዋና ምናሌ")}>
           {links.map(({ id, name, Icon }) => (
-            <button key={id} onClick={() => visit(id)} aria-current={id === page ? "page" : undefined}>
+            <button
+              key={id}
+              className={id === "saved" || id === "trips" ? "phone-only" : undefined}
+              onClick={() => visit(id)}
+              aria-current={id === page ? "page" : undefined}
+            >
               <Icon size={18} />
               {name}
             </button>
@@ -105,7 +112,7 @@ export default function Navigation({ page, go }: { page: Page; go: (p: Page) => 
             aria-expanded={open === "lang"}
             onClick={() => setOpen(open === "lang" ? null : "lang")}
           >
-            <Globe2 size={18} />
+            <Globe2 className="language-globe" size={18} />
             {am ? "አማ" : "EN"}
             <ChevronDown size={13} />
           </button>

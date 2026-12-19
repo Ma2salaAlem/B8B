@@ -120,6 +120,14 @@ export default function CategoryBar({
   setFilters: (f: Filters) => void;
 }) {
   const { t, label, lang } = useLocale();
+  const shortNames = {
+    penthouse: t("Penthouses", "ፔንትሃውሶች"),
+    lodge: t("Eco-lodges", "ኢኮ ሎጆች"),
+    tukul: t("Tukuls", "ጎጆዎች"),
+    villa: t("Villas", "ቪላዎች"),
+    historic: t("Historic", "ታሪካዊ"),
+    farm: t("Farms", "እርሻዎች"),
+  };
   const [show, open] = useState(false);
   const rail = useRef<HTMLDivElement>(null);
   const [before, canGoBack] = useState(false);
@@ -178,14 +186,21 @@ export default function CategoryBar({
         >
           <button aria-pressed={!type} onClick={() => pick("")}>
             <LayoutGrid />
-            {t("All stays", "ሁሉም ማረፊያዎች")}
+            <span className="full-label">{t("All stays", "ሁሉም ማረፊያዎች")}</span>
+            <span className="phone-only">{t("All stays", "ሁሉም")}</span>
           </button>
           {categoryKeys.map((k) => {
             const { name, icon: Icon } = categories[k];
             return (
-              <button key={k} aria-pressed={type === k} onClick={() => pick(type === k ? "" : k)}>
+              <button
+                key={k}
+                aria-label={label(name)}
+                aria-pressed={type === k}
+                onClick={() => pick(type === k ? "" : k)}
+              >
                 {k === "tukul" ? <Tukul /> : <Icon />}
-                {label(name)}
+                <span className="full-label">{label(name)}</span>
+                <span className="phone-only">{shortNames[k]}</span>
               </button>
             );
           })}

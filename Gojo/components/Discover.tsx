@@ -184,6 +184,12 @@ export function Events({
   const [level, setLevel] = useState<Level | "">("");
   const [length, setLength] = useState<"short" | "long" | "">("");
   const category = hiking ? "hiking" : other;
+  const shortNames = {
+    hiking: t("Hiking", "የእግር ጉዞ"),
+    coffee: t("Food", "ምግብ"),
+    music: t("Music", "ሙዚቃ"),
+    art: t("Crafts", "ዕደ ጥበብ"),
+  };
   function pick(next: EventType | "") {
     setOther(next === "hiking" ? "" : next);
     setLevel("");
@@ -203,16 +209,18 @@ export function Events({
       <Banner tour={false} />
       <div className="wrap">
         <div className="event-filters" role="group" aria-label={t("Event categories", "የሁነት ዓይነቶች")}>
-          <button aria-pressed={!category} onClick={() => pick("")}>
+          <button aria-label={t("All events", "ሁሉም ሁነቶች")} aria-pressed={!category} onClick={() => pick("")}>
             <Ticket />
-            {t("All events", "ሁሉም ሁነቶች")}
+            <span className="full-label">{t("All events", "ሁሉም ሁነቶች")}</span>
+            <span className="phone-only">{t("All", "ሁሉም")}</span>
           </button>
           {keys(eventTypes).map((k) => {
             const Icon = icons[k];
             return (
-              <button aria-pressed={category === k} key={k} onClick={() => pick(k)}>
+              <button aria-label={label(eventTypes[k])} aria-pressed={category === k} key={k} onClick={() => pick(k)}>
                 <Icon />
-                {label(eventTypes[k])}
+                <span className="full-label">{label(eventTypes[k])}</span>
+                <span className="phone-only">{shortNames[k]}</span>
               </button>
             );
           })}

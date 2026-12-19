@@ -164,10 +164,16 @@ html[data-theme="dark"] .theme-track .lucide-moon {
     display: inline;
   }
 }
-@media (max-width: 380px) {
+@media (max-width: 720px) {
   .nav-inner .theme-track {
-    width: 32px;
+    width: 38px;
+    height: 38px;
     grid-template-columns: 1fr;
+    color: var(--color-forest);
+  }
+  .theme-track svg {
+    width: 19px;
+    height: 19px;
   }
   .theme-track::before,
   html:not([data-theme="dark"]) .theme-track .lucide-sun,
@@ -748,37 +754,6 @@ html[data-theme="dark"] .theme-track .lucide-moon {
   }
 }
 @media (max-width: 720px) {
-  .nav-inner {
-    display: flex;
-    flex-wrap: wrap;
-    height: auto;
-    padding-top: 10px;
-  }
-  .nav-inner nav {
-    display: flex;
-    order: 3;
-    flex: 0 0 100%;
-    justify-content: space-around;
-    gap: 15px;
-    height: 48px;
-    margin-top: 5px;
-  }
-  .nav-inner nav button {
-    font-size: 14px;
-    gap: 7px;
-    padding: 0 8px;
-  }
-  .tools .account > svg {
-    display: block;
-    width: 16px;
-  }
-  .tools .account {
-    gap: 6px;
-    padding-left: 9px;
-  }
-  .tools {
-    gap: 5px;
-  }
   .travel-banner .wrap {
     min-height: 202px;
     gap: 9px;
@@ -936,31 +911,6 @@ html[data-theme="dark"] .theme-track .lucide-moon {
   .travel-banner > img {
     object-position: 83% center;
   }
-  .nav-inner .wordmark {
-    font-size: 21px;
-    gap: 3px;
-  }
-  .nav-inner .wordmark svg {
-    width: 29px;
-  }
-  .nav-inner .tools {
-    gap: 4px;
-  }
-  .nav-inner .tools .account {
-    gap: 5px;
-    padding: 4px;
-  }
-  .nav-inner .tools .account span {
-    width: 24px;
-    height: 24px;
-  }
-  .nav-inner nav {
-    gap: 4px;
-  }
-  .nav-inner nav button {
-    font-size: 13px;
-    padding: 0 5px;
-  }
   .travel-select {
     font-size: 12px;
   }
@@ -975,15 +925,8 @@ html[data-theme="dark"] .theme-track .lucide-moon {
   }
 }
 @media (max-width: 360px) {
-  .tools .account span,
   .hike-filters .travel-select > svg:first-child {
     display: none;
-  }
-  .tools .account > svg {
-    display: block;
-  }
-  .nav-inner .tools .account {
-    padding: 7px;
   }
   .book-line .primary,
   .operator-actions button {

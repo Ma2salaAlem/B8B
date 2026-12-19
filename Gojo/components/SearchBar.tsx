@@ -267,15 +267,15 @@ export default function SearchBar(props: Props) {
   return (
     <>
       <Form {...props} />
-      <button className="mobile-search" onClick={() => show(true)}>
-        <Search size={21} />
+      <button className="mobile-search" aria-haspopup="dialog" onClick={() => show(true)}>
+        <MapPin size={22} />
         <span className="min-w-0 text-left">
           <strong className="block truncate">
             {place ? label(place) : where || t("Where to?", "ወዴት?")}
           </strong>
           <span className="block truncate text-xs text-muted">{summary}</span>
         </span>
-        <ChevronDown size={16} className="ml-auto" />
+        <span className="search-icon"><Search size={21} /></span>
       </button>
       {modal && (
         <Modal title={t("Find a stay", "ማረፊያ ይፈልጉ")} close={() => show(false)}>
