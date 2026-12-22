@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import {
   Check,
+  MessageCircle,
   Settings,
   LogOut,
   ChevronDown,
@@ -24,7 +25,7 @@ import AuthModal from "./AuthModal";
 import { ProfileSettings, useAccountLabels } from "./AccountFields";
 import { initials, type DemoProfile } from "../lib/account";
 
-export type Page = "explore" | "events" | "tours" | "saved" | "trips";
+export type Page = "explore" | "events" | "tours" | "saved" | "trips" | "messages";
 export default function Navigation({ page, go }: { page: Page; go: (p: Page) => void }) {
   const { t, am, dark, setDark, lang, setLang, currency, setCurrency } = useLocale();
   const themeLabel = dark ? t("Light mode", "ብርሃን ገጽታ") : t("Dark mode", "ጨለማ ገጽታ");
@@ -54,6 +55,7 @@ export default function Navigation({ page, go }: { page: Page; go: (p: Page) => 
     { id: "trips", name: t("Bookings", "የያዝኳቸው"), Icon: BriefcaseBusiness },
   ] as const;
   const personal = [
+    { id: "messages", name: t("Messages", "መልዕክቶች"), Icon: MessageCircle },
     { id: "trips", name: t("My Bookings", "የያዝኳቸው ቦታዎች"), Icon: BriefcaseBusiness },
     { id: "saved", name: t("Saved", "የተቀመጡ"), Icon: Heart },
   ] as const;
@@ -92,6 +94,18 @@ export default function Navigation({ page, go }: { page: Page; go: (p: Page) => 
             if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null);
           }}
         >
+          {personal.map(({ id, name, Icon }) => (
+            <button
+              key={id}
+              title={name}
+              aria-label={name}
+              className={"g-shortcut g-" + id}
+              aria-current={page === id ? "page" : undefined}
+              onClick={() => visit(id)}
+            >
+              <Icon size={19} />
+            </button>
+          ))}
           <button
             className="theme-choice"
             aria-label={themeLabel}

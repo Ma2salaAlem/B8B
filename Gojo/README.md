@@ -22,13 +22,17 @@ Gojo/
 │   ├── Calendar.tsx           Check-in and check-out picker
 │   ├── CategoryBar.tsx        Category strip and filters
 │   ├── PropertyGrid.tsx       Cards, wish list and swipeable carousels
-│   ├── BookingDrawer.tsx      Stay details, quote and demo checkout
+│   ├── Guest.tsx              Stay details, demo checkout and confirmation
+│   ├── Amounts.tsx            Nightly prices, taxes, fees and receipts
+│   ├── Atlas.tsx              District selector and interactive sample map
+│   ├── Mail.tsx               Local conversations and simulated host replies
+│   ├── StayTools.tsx          Quick filters and private listing drafts
 │   ├── ActivityBooking.tsx    Hike, event and tour checkout
 │   ├── Payment.tsx            Shared payment options and demo receipt
 │   ├── Discover.tsx           Events, operator filters, itineraries and enquiries
 │   └── Shared.tsx             Logo, woven motif, dialog and guest counter
 ├── lib/
-│   ├── stays.ts               12 bilingual listings, amenities and Lucide icons
+│   ├── stays.ts               19 bilingual listings, amenities and Lucide icons
 │   ├── locale.tsx             Preferences, labels and browser storage
 │   ├── theme.ts               Initial color scheme and stored theme preference
 │   ├── account.ts             Demo profile, initials and phone number validation
@@ -100,11 +104,11 @@ The [production preview](http://127.0.0.1:3100/) binds to this computer only. Pr
 
 ## Explore the demo
 
-1. Choose Lalibela, select two future dates, choose two guests and search. On a phone, tap **Where to?** to open all fields.
-2. Open Lasta Highland Tukul. Browse the three images, save the stay with the heart and review the nightly price, cleaning fee and service fee.
-3. Continue to checkout, choose a payment option and confirm the demo. Find the reservation in **My Bookings**. Cancel it to make those dates available again.
+1. Choose **Neighborhoods → Bole** or search for a city and two future dates. Select **Map** to open a price pin. On a phone, tap **Where to?** to open all fields.
+2. Open Bole Skyline Penthouse. Browse the three images, save the stay with the heart and review the nightly price, cleaning fee and service fee.
+3. Continue to checkout, choose a payment option and use the sample code **482136**. Open the confirmation to message the host. Find the reservation in **My Bookings**. Cancel it to make those dates available again.
 4. Switch between English and አማርኛ using the globe. Use the currency menu to switch ETB and USD. Open the profile icon to reach **Saved** and **My Bookings**.
-5. Choose **Stays** and **All stays** to browse the six categories. Swipe the categories or use the arrows to see more. Use Filters for beds, prices and amenities.
+5. Choose **Stays** and **All stays** to browse the seven categories. Swipe the categories or use the arrows to see more. Use Filters for beds, prices and amenities.
 
 6. Open **Events → Hiking** to browse five trails. Filter by difficulty and duration. Choose **Join Hike** to set a start date, change the group size and simulate checkout.
 7. Under **Tours**, choose a tour type and a region. **View Packages** shows only matching packages, ordered by price per traveler. Choose one to see each day's plan and inclusions, then select **Book now**. Activity totals use the package price times the group size.
@@ -125,11 +129,11 @@ The local session contains only a display name, role and sign-in method. A blank
 ## Scope and editing
 
 - The 12 fictional properties span ten Ethiopian destinations. All hosts, verification badges, ratings, prices and availability are sample data. The imagery was generated for this concept. See [ASSETS.md](ASSETS.md).
-- Prices are stored in ETB. The illustrative conversion uses 160 ETB per USD. The accommodation quote adds one cleaning fee per stay and an 8% service fee on room charges. USD displays are rounded to cents. Edit [lib/booking.ts](lib/booking.ts) to change pricing.
+- Prices are stored in ETB. The illustrative conversion uses 160 ETB per USD. The sample quote applies 15% VAT to the nightly subtotal. The original 12 stays also include a cleaning fee and an 8% service fee. City homes have neither fee. Older receipts keep their recorded totals. USD displays are rounded to cents. Edit [lib/booking.ts](lib/booking.ts) to change pricing.
 - The localized date picker uses the Gregorian calendar. Review Amharic copy with a fluent editor before public launch.
-- Telebirr, CBE Birr, Chapa and Visa / Mastercard are simulated payment options. The app collects no card numbers or wallet credentials, moves no money and creates no live reservations.
-- The browser stores saved stays, trips and preferences locally when permitted. They are separate for each browser, port and offline file. There is no shared booking database, identity service or live inventory.
-- To replace a listing, edit [lib/stays.ts](lib/stays.ts) and its three WebP files in [public/images](public/images). The naming scheme is `<listing ID>-<image index>.webp` with indexes 0 to 2. The separate HTML preview is a snapshot. Edit the Next.js source and use the development server for ongoing changes.
+- Telebirr, CBE Birr, M-Pesa, bank transfer, Chapa and Visa / Mastercard are simulated payment options. The app collects no card numbers or wallet credentials, moves no money and creates no live reservations.
+- Map pins and directions are illustrative. Host replies are simulated on this device. The browser stores listing drafts, sample chats, saved stays, trips and preferences locally when permitted. They are separate for each browser, port and offline file. There is no shared booking database, identity service or live inventory.
+- To replace a listing, edit [lib/stays.ts](lib/stays.ts) and its three WebP files in [public/images](public/images). The naming scheme is `<listing ID>-<image index>.webp` with indexes 0 to 2. The additional city homes reuse existing photos through the gallery mapping in `lib/stays.ts`. The separate HTML preview is a snapshot. Edit the Next.js source and use the development server for ongoing changes.
 
 ## Destination and contact references
 

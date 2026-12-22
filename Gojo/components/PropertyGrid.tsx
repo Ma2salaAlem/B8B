@@ -4,6 +4,9 @@ import { BadgeCheck, ChevronLeft, ChevronRight, Heart, MapPin, Star } from "luci
 import { perks, photo, type Stay } from "../lib/stays";
 import { useLocale } from "../lib/locale";
 
+import type { Dates } from "../lib/booking";
+import { Price } from "./Amounts";
+import { Zap } from "lucide-react";
 type GalleryProps = { stay: Stay; saved: boolean; toggle: () => void; visit?: () => void };
 export function Gallery({ stay, saved, toggle, visit }: GalleryProps) {
   const { t, label } = useLocale();
@@ -60,6 +63,12 @@ export function Gallery({ stay, saved, toggle, visit }: GalleryProps) {
       >
         <ChevronRight size={17} />
       </button>
+      {stay.instant && (
+        <span className="g-badge">
+          <Zap size={13} fill="currentColor" />
+          {t("Instant book", "ፈጣን ቦታ ማስያዝ")}
+        </span>
+      )}
       <span className="dots">
         {[0, 1, 2].map((n) => (
           <button
@@ -94,22 +103,31 @@ export function Verified() {
 
 export default function PropertyGrid({
   results,
+  dates,
+  focus,
   saved,
   save,
   visit,
 }: {
   results: Stay[];
+  dates: Dates;
+  focus: (id: number) => void;
   saved: number[];
   save: (id: number) => void;
   visit: (s: Stay) => void;
 }) {
-  const { t, label, money } = useLocale();
+  const { t, label } = useLocale();
   return (
     <div className="cards">
       {results.map((stay) => {
         const { name, icon: Icon } = perks[stay.perks[0]];
         return (
-          <article key={stay.id} className="card">
+          <article
+            onMouseEnter={() => focus(stay.id)}
+            onMouseLeave={() => focus(0)}
+            key={stay.id}
+            className="card"
+          >
             <Gallery
               stay={stay}
               saved={saved.includes(stay.id)}
@@ -127,11 +145,10 @@ export default function PropertyGrid({
               </span>
               <span className="perk">
                 <Icon size={14} />
-                {label(name)}
+                {label(name)} · {stay.bedrooms}{" "}
+                {t(stay.bedrooms === 1 ? "bedroom" : "bedrooms", "መኝታ ክፍል")}
               </span>
-              <span className="price">
-                <b>{money(stay.price, true)}</b> / {t("night", "ሌሊት")}
-              </span>
+              <Price stay={stay} dates={dates} />
               <Verified />
             </button>
           </article>

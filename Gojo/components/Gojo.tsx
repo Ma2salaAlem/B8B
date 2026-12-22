@@ -3,6 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import {
   ArrowDownUp,
+  Map as MapIcon,
+  List,
   ChevronDown,
   ChevronRight,
   Heart,
@@ -11,14 +13,26 @@ import {
   X,
 } from "lucide-react";
 import { LocaleProvider, useLocale, useStored } from "../lib/locale";
-import { emptySearch, matches, noFilters, type Criteria, type Trip } from "../lib/booking";
-import { destinations, photo, stays, type Stay } from "../lib/stays";
+import {
+  quote,
+  nights,
+  emptySearch,
+  matches,
+  noFilters,
+  type Criteria,
+  type Trip,
+} from "../lib/booking";
+import { areas, destinations, photo, stays, type Stay } from "../lib/stays";
 import Navigation, { type Page } from "./Navigation";
 import Hero from "./Hero";
 import SearchBar from "./SearchBar";
 import CategoryBar from "./CategoryBar";
 import PropertyGrid from "./PropertyGrid";
-import BookingDrawer from "./BookingDrawer";
+import ListingDraft, { QuickFilters } from "./StayTools";
+import { readStage, type GuestStage, type Inbox, type Selection, type Party } from "../lib/guest";
+import Atlas, { Districts } from "./Atlas";
+import Guest, { refund } from "./Guest";
+import { Mail } from "./Mail";
 import { TiletBorder, TiletField } from "./TiletBorder";
 import { Modal } from "./Shared";
 
@@ -35,17 +49,29 @@ function Marketplace() {
   useEffect(() => {
     const sync = () => {
       const hash = window.location.hash.slice(1);
+      const [section, stayId, stage, ref = ""] = hash.split("/");
+      join(null);
+      askCancel(null);
+      if (section === "stay" && stays.some((s) => s.id === +stayId)) {
+        select({ id: +stayId, stage: readStage(stage), ref });
+        setPage(history.state?.page || "explore");
+        window.scrollTo(0, 0);
+        return;
+      }
       pickHiking(hash === "hiking");
       setPage(
         hash === "hiking"
           ? "events"
-          : hash === "tours" || hash === "events" || hash === "saved" || hash === "trips"
+          : hash === "tours" ||
+              hash === "events" ||
+              hash === "saved" ||
+              hash === "trips" ||
+              hash === "messages"
             ? hash
             : "explore",
       );
-      join(null);
       select(null);
-      askCancel(null);
+      if (history.state?.y) requestAnimationFrame(() => window.scrollTo(0, history.state.y));
     };
     sync();
     window.addEventListener("hashchange", sync);
@@ -53,7 +79,30 @@ function Marketplace() {
   }, []);
   const [saved, setSaved] = useStored<number[]>("saved", []);
   const [trips, setTrips] = useStored<Trip[]>("trips", []);
-  const [selected, select] = useState<Stay | null>(null);
+  const [selected, select] = useState<Selection | null>(null);
+  const [map, setMap] = useState(false),
+    [hover, focus] = useState(0);
+  const [threads, setThreads] = useStored<Inbox>("inbox", {});
+  const [dates, setDates] = useState<Party | null>(null);
+  function jump(stay: Stay, stage: GuestStage = "detail", ref = "", replace = false) {
+    if (!selected || selected.id !== stay.id) setDates(null);
+    if (!replace) history.replaceState({ y: window.scrollY, inside: !!history.state?.inside, page }, "");
+    const path = "#stay/" + stay.id + "/" + stage + (ref ? "/" + ref : "");
+    history[replace ? "replaceState" : "pushState"]({ page, inside: true }, "", path);
+    select({ id: stay.id, stage, ref });
+    window.scrollTo(0, 0);
+  }
+  function visit(s: Stay) {
+    jump(s);
+  }
+  const active = stays.find((s) => s.id === selected?.id);
+  const pickArea = (where: string) => submit({ ...query, where }, map);
+  function back() {
+    if (history.state?.inside) history.back();
+    else go("explore");
+  }
+  const inbox = { threads, setThreads, trips, jump, go };
+
   const [cancel, askCancel] = useState<Trip | null>(null);
   const [query, search] = useState(emptySearch);
   const [filters, refine] = useState(noFilters);
@@ -64,6 +113,8 @@ function Marketplace() {
   }
   function reset() {
     search(emptySearch);
+    setMap(false);
+    focus(0);
     refine(noFilters);
     order("featured");
   }
@@ -77,8 +128,10 @@ function Marketplace() {
     if (location.hash !== hash) history.pushState(null, "", hash);
     window.scrollTo({ top: 0 });
   }
-  function submit(criteria: Criteria) {
+  function submit(criteria: Criteria, keepMap = false) {
     search(criteria);
+    focus(0);
+    setMap(keepMap || (!!criteria.where && window.innerWidth > 720));
     requestAnimationFrame(() =>
       anchor.current?.scrollIntoView({
         block: "start",
@@ -92,10 +145,11 @@ function Marketplace() {
   const results = stays.filter((s) =>
     explore ? matches(s, query, filters, trips) : saved.includes(s.id),
   );
-  if (sort === "low") results.sort((a, b) => a.price - b.price);
-  if (sort === "high") results.sort((a, b) => b.price - a.price);
+  const price = (s: Stay) => (explore && nights(query) ? quote(s, query).total : s.price);
+  if (sort === "low") results.sort((a, b) => price(a) - price(b));
+  if (sort === "high") results.sort((a, b) => price(b) - price(a));
   if (sort === "rating") results.sort((a, b) => b.rating - a.rating);
-  const where = destinations.find((p) => p.includes(query.where));
+  const where = [...destinations, ...areas].find((p) => p.includes(query.where));
   const params = [
     where ? label(where) : query.where,
     query.start && date(query.start) + " – " + date(query.end),
@@ -107,7 +161,11 @@ function Marketplace() {
     filters.minimum ||
     filters.maximum !== noFilters.maximum ||
     filters.amenities.length ||
-    filters.beds,
+    filters.beds ||
+    filters.rooms ||
+    filters.baths ||
+    filters.privacy ||
+    filters.instant,
   );
   const heading = wish
     ? t("Saved stays", "የተቀመጡ ማረፊያዎች")
@@ -119,9 +177,26 @@ function Marketplace() {
 
   return (
     <>
-      <Navigation page={page} go={go} />
+      <Navigation page={selected?.stage === "chat" ? "messages" : page} go={go} />
       <main>
-        {page === "events" ? (
+        {active && selected ? (
+          <Guest
+            key={active.id + "-" + selected.stage}
+            stay={active}
+            stage={selected.stage}
+            reference={selected.ref}
+            q={dates || (explore ? query : emptySearch)}
+            setDates={setDates}
+            saved={saved.includes(active.id)}
+            save={() => save(active.id)}
+            back={back}
+            {...inbox}
+            book={(trip) => setTrips((prev) => [trip, ...prev])}
+            cancel={askCancel}
+          />
+        ) : page === "messages" ? (
+          <Mail {...inbox} />
+        ) : page === "events" ? (
           <Events
             join={join}
             hiking={hiking}
@@ -135,11 +210,14 @@ function Marketplace() {
         ) : (
           <>
             {explore && (
-              <Hero onVisit={select}>
+              <Hero onVisit={visit}>
                 <SearchBar value={query} submit={submit} />
               </Hero>
             )}
-            <div className={"wrap listing-section" + (explore ? "" : " collection")} ref={anchor}>
+            <div
+              className={"wrap listing-section" + (explore ? (map ? " g-mapped" : "") : " collection")}
+              ref={anchor}
+            >
               {explore && (
                 <CategoryBar
                   type={query.type}
@@ -148,8 +226,9 @@ function Marketplace() {
                   setFilters={refine}
                 />
               )}
-              <div className="results-head">
+              <div className="results-head g-head">
                 <h2 aria-live="polite">{heading}</h2>
+                {explore && <Districts query={query} pick={pickArea} />}
                 {page !== "trips" && results.length > 0 && (
                   <label className="sorting">
                     <ArrowDownUp size={15} />
@@ -166,10 +245,42 @@ function Marketplace() {
                     <ChevronDown size={14} />
                   </label>
                 )}
+                {explore && !!results.length && (
+                  <button
+                    className="g-pill g-show"
+                    aria-pressed={map}
+                    onClick={() => {
+                      setMap(!map);
+                      focus(0);
+                      requestAnimationFrame(() =>
+                        anchor.current?.scrollIntoView({ block: "start", behavior: "smooth" }),
+                      );
+                    }}
+                  >
+                    {map ? <List size={17} /> : <MapIcon size={17} />}
+                    {map ? t("List", "ዝርዝር") : t("Map", "ካርታ")}
+                  </button>
+                )}
               </div>
+              {explore && [...areas, destinations[0]].some((a) => a.includes(query.where)) && (
+                <div className="g-rail">
+                  {[destinations[0], ...areas].map((a, i) => (
+                    <button
+                      className="g-pill"
+                      key={a[0]}
+                      aria-pressed={a.includes(query.where)}
+                      onClick={() => pickArea(a[0])}
+                    >
+                      {i ? label(a) : t("All Addis", "መላ አዲስ አበባ")}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {explore && query.where && <QuickFilters filters={filters} set={refine} />}
               {explore && limited && (
                 <div className="flex items-center flex-wrap text-muted mb-5 gap-3 text-sm">
-                  {params.join(" · ")}
+                  {params.join(" · ")}{" "}
+                  {nights(query) > 0 && t(" · Totals include fees and VAT", " · ክፍያዎችንና ተ.እ.ታን ያካትታል")}
                   <button className="text-link flex items-center gap-1" onClick={reset}>
                     <X size={15} />
                     {t("Clear all", "ሁሉንም አጽዳ")}
@@ -214,7 +325,7 @@ function Marketplace() {
                     if (!home) return null;
                     return (
                       <article key={trip.id} className="trip">
-                        <button onClick={() => select(home)}>
+                        <button onClick={() => jump(home, "trip", trip.id)}>
                           <img src={photo(home.id)} alt={label(home.title)} />
                         </button>
                         <div className="flex-1 space-y-1">
@@ -229,15 +340,41 @@ function Marketplace() {
                             {money(trip.total, true)} · {trip.method}
                           </p>
                         </div>
-                        <button className="text-link" onClick={() => askCancel(trip)}>
-                          {t("Cancel trip", "ጉዞ ሰርዝ")}
-                        </button>
+                        <div className="g-flex g-wrap">
+                          <button className="text-link" onClick={() => jump(home, "chat", trip.id)}>
+                            {t("Message", "መልዕክት")}
+                          </button>
+                          <button className="primary" onClick={() => jump(home, "trip", trip.id)}>
+                            {t("View trip", "ጉዞ ይመልከቱ")}
+                          </button>
+                        </div>
                       </article>
                     );
                   })}
                 </div>
               ) : (
-                <PropertyGrid results={results} saved={saved} save={save} visit={select} />
+                <div className={explore && map && results.length ? "g-split" : ""}>
+                  <PropertyGrid
+                    results={results}
+                    saved={saved}
+                    save={save}
+                    visit={visit}
+                    focus={focus}
+                    dates={explore ? query : emptySearch}
+                  />
+                  {explore && map && !!results.length && (
+                    <aside className="g-holder">
+                      <Atlas
+                        key={query.where}
+                        items={results}
+                        hover={hover}
+                        dates={query}
+                        pick={pickArea}
+                        visit={visit}
+                      />
+                    </aside>
+                  )}
+                </div>
               )}
               {(page === "trips" ? !trips.length : !results.length) && (
                 <section className="empty">
@@ -280,20 +417,9 @@ function Marketplace() {
         <TiletBorder height={18} />
         <div className="wrap">
           <b>© {t("Gojo", "ጎጆ")}</b>
+          <ListingDraft />
         </div>
       </footer>
-      {selected && (
-        <BookingDrawer
-          stay={selected}
-          initial={explore ? query : emptySearch}
-          saved={saved.includes(selected.id)}
-          toggle={() => save(selected.id)}
-          close={() => select(null)}
-          trips={trips}
-          book={(trip) => setTrips((prev) => [trip, ...prev])}
-          showTrips={() => go("trips")}
-        />
-      )}
       {activity && (
         <ActivityBooking
           item={activity}
@@ -310,6 +436,11 @@ function Marketplace() {
             {date(cancel.start, true)}
             {cancel.start !== cancel.end && " – " + date(cancel.end, true)} · {cancel.id}
           </p>
+          {cancel.stay && (
+            <p className="g-refund">
+              {t("Sample refund", "የሙከራ ተመላሽ")} · <b>{money(refund(cancel), true)}</b>
+            </p>
+          )}
           <div className="panel-foot">
             <button className="text-link" onClick={() => askCancel(null)}>
               {t("Keep trip", "ጉዞው ይቆይ")}
@@ -318,6 +449,7 @@ function Marketplace() {
               className="primary"
               onClick={() => {
                 setTrips(trips.filter((b) => b.id !== cancel.id));
+                if (selected) go("trips");
                 askCancel(null);
               }}
             >

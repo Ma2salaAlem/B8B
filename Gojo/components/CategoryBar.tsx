@@ -20,6 +20,23 @@ function Refine({
     <Modal title={t("Filters", "ማጣሪያዎች")} close={close}>
       <div className="p-6 space-y-6">
         <section>
+          <h3 className="mb-3 font-bold">{t("Type of place", "የቦታ አይነት")}</h3>
+          <div className="flex flex-wrap gap-2">
+            {[t("Any type", "ሁሉም"), t("Entire home", "ሙሉ ቤት"), t("Private room", "የግል ክፍል")].map(
+              (p, i) => (
+                <button
+                  key={i}
+                  className="chip"
+                  aria-pressed={f.privacy === i}
+                  onClick={() => set({ ...f, privacy: i })}
+                >
+                  {p}
+                </button>
+              ),
+            )}
+          </div>
+        </section>
+        <section>
           <h3 className="mb-4 font-bold">{t("Nightly price", "የአንድ ሌሊት ዋጋ")}</h3>
           <div className="grid grid-cols-2 gap-5">
             {(["minimum", "maximum"] as const).map((k) => (
@@ -47,11 +64,35 @@ function Refine({
         <Stepper
           name={t("Minimum beds", "ዝቅተኛ የአልጋ ብዛት")}
           min={0}
-          max={3}
+          max={4}
           zero={t("Any", "ሁሉም")}
           value={f.beds}
           set={(beds) => set({ ...f, beds })}
         />
+        <Stepper
+          name={t("Bedrooms", "መኝታ ክፍሎች")}
+          value={f.rooms}
+          min={0}
+          max={3}
+          zero={t("Any", "ሁሉም")}
+          set={(rooms) => set({ ...f, rooms })}
+        />
+        <Stepper
+          name={t("Bathrooms", "መታጠቢያ ክፍሎች")}
+          value={f.baths}
+          min={0}
+          max={2}
+          zero={t("Any", "ሁሉም")}
+          set={(baths) => set({ ...f, baths })}
+        />
+        <label className="g-flex">
+          <input
+            type="checkbox"
+            checked={f.instant}
+            onChange={() => set({ ...f, instant: !f.instant })}
+          />
+          <b>{t("Instant book only", "ወዲያውኑ የሚያዙ ብቻ")}</b>
+        </label>
         <section>
           <h3 className="mb-3 font-bold">{t("Amenities & perks", "አገልግሎቶች")}</h3>
           <div className="flex flex-wrap gap-2">
@@ -121,6 +162,7 @@ export default function CategoryBar({
 }) {
   const { t, label, lang } = useLocale();
   const shortNames = {
+    apartment: t("City homes", "የከተማ ቤቶች"),
     penthouse: t("Penthouses", "ፔንትሃውሶች"),
     lodge: t("Eco-lodges", "ኢኮ ሎጆች"),
     tukul: t("Tukuls", "ጎጆዎች"),
@@ -165,6 +207,10 @@ export default function CategoryBar({
   const count =
     Number(filters.minimum > 0 || filters.maximum < noFilters.maximum) +
     Number(filters.beds > 0) +
+    Number(!!filters.privacy) +
+    Number(!!filters.rooms) +
+    Number(!!filters.baths) +
+    Number(filters.instant) +
     filters.amenities.length;
   return (
     <div className="category-line">

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { CalendarDays, Check, ChevronDown, House, MapPin, Search, UsersRound, X } from "lucide-react";
-import { categories, categoryKeys, destinations } from "../lib/stays";
+import { categories, categoryKeys, destinations, areas } from "../lib/stays";
 import { isoDay, normalize, type Criteria } from "../lib/booking";
 import { useLocale } from "../lib/locale";
 import Calendar from "./Calendar";
 import { Modal, Stepper } from "./Shared";
 
+const places = [destinations[0], ...areas, ...destinations.slice(1)];
 type Props = { value: Criteria; submit: (criteria: Criteria) => void };
 type Field = "where" | "start" | "end" | "guests" | "type";
 
@@ -24,8 +25,8 @@ function Form({ value, submit, mobile = false }: Props & { mobile?: boolean }) {
   }, []);
   const patch = (part: Partial<Criteria>) => set((prev) => ({ ...prev, ...part }));
   const toggle = (f: Field) => open(f === active ? null : f);
-  const place = destinations.find((p) => p.includes(draft.where));
-  const options = destinations.filter(
+  const place = places.find((p) => p.includes(draft.where));
+  const options = places.filter(
     (p) => p === place || (!place && normalize(p.join(" ")).includes(normalize(draft.where))),
   );
   function send(e: FormEvent) {
@@ -92,7 +93,7 @@ function Form({ value, submit, mobile = false }: Props & { mobile?: boolean }) {
           <span>
             <strong>{t("Where", "መዳረሻ")}</strong>
             <input
-              placeholder={t("Search destinations", "መዳረሻ ይፈልጉ")}
+              placeholder={t("City or neighborhood", "ከተማ ወይም ሰፈር")}
               value={active !== "where" && place ? label(place) : draft.where}
               onChange={(e) => {
                 patch({ where: e.target.value });
@@ -133,7 +134,7 @@ function Form({ value, submit, mobile = false }: Props & { mobile?: boolean }) {
               <GlobeIcon />
               {t("Anywhere in Ethiopia", "በኢትዮጵያ ውስጥ በማንኛውም ቦታ")}
             </button>
-            {(place ? destinations : options).map((p) => (
+            {(place ? places : options).map((p) => (
               <button
                 key={p[0]}
                 type="button"
@@ -144,6 +145,7 @@ function Form({ value, submit, mobile = false }: Props & { mobile?: boolean }) {
               >
                 <MapPin size={17} />
                 {label(p)}
+                {areas.includes(p) && <small className="hint"> · {label(destinations[0])}</small>}
                 {place === p && <Check size={16} />}
               </button>
             ))}
@@ -256,7 +258,7 @@ export default function SearchBar(props: Props) {
   const { t, date, guestLabel, label } = useLocale();
   const [modal, show] = useState(false);
   const { where, start, end, guests, type } = props.value;
-  const place = destinations.find((p) => p.includes(where));
+  const place = places.find((p) => p.includes(where));
   const summary = [
     start && end ? date(start) + " – " + date(end) : t("Any dates", "ማንኛውም ቀን"),
     guests ? guestLabel(guests) : t("Guests", "እንግዶች"),
@@ -275,7 +277,9 @@ export default function SearchBar(props: Props) {
           </strong>
           <span className="block truncate text-xs text-muted">{summary}</span>
         </span>
-        <span className="search-icon"><Search size={21} /></span>
+        <span className="search-icon">
+          <Search size={21} />
+        </span>
       </button>
       {modal && (
         <Modal title={t("Find a stay", "ማረፊያ ይፈልጉ")} close={() => show(false)}>
