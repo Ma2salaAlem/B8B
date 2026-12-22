@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 import { rate } from "./booking";
-import { darkQuery, themeKey } from "./theme";
+import { themeKey } from "./theme";
 import type { Label } from "./stays";
 
 type Language = "en" | "am";
@@ -33,30 +33,13 @@ export function useStored<T>(key: string, initial: T) {
 }
 function useTheme() {
   const [dark, update] = useState(false);
-  const [override, choose] = useState<boolean | null>(null);
+  // The head script has already applied the saved preference before the first paint.
   useLayoutEffect(() => {
-    const media = window.matchMedia(darkQuery);
-    function apply() {
-      const enabled = override ?? media.matches;
-      document.documentElement.dataset.theme = enabled ? "dark" : "light";
-      update(enabled);
-    }
-    if (override === null) {
-      try {
-        const saved = localStorage.getItem(themeKey);
-        if (saved === "true" || saved === "false") {
-          choose(saved === "true");
-          return;
-        }
-      } catch { /* Follow the device when storage is unavailable. */ }
-    }
-    apply();
-    if (override !== null) return;
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, [override]);
+    update(document.documentElement.dataset.theme === "dark");
+  }, []);
   function setDark(value: boolean) {
-    choose(value);
+    document.documentElement.dataset.theme = value ? "dark" : "light";
+    update(value);
     try {
       localStorage.setItem(themeKey, String(value));
     } catch { /* The selection still applies to this tab. */ }

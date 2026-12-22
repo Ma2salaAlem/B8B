@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 import {
-  Check,
   MessageCircle,
+  LogIn,
   Settings,
   LogOut,
-  ChevronDown,
+  X,
   BedDouble,
   CalendarDays,
   Map,
@@ -28,8 +28,16 @@ import { initials, type DemoProfile } from "../lib/account";
 export type Page = "explore" | "events" | "tours" | "saved" | "trips" | "messages";
 export default function Navigation({ page, go }: { page: Page; go: (p: Page) => void }) {
   const { t, am, dark, setDark, lang, setLang, currency, setCurrency } = useLocale();
-  const themeLabel = dark ? t("Light mode", "ብርሃን ገጽታ") : t("Dark mode", "ጨለማ ገጽታ");
-  const [open, setOpen] = useState<"lang" | "money" | "menu" | null>(null);
+  const [open, setOpen] = useState<"prefs" | "menu" | null>(null);
+  const prefs = useRef<HTMLButtonElement>(null);
+  const account = useRef<HTMLButtonElement>(null);
+  const preferences = t("Preferences", "ምርጫዎች");
+  const accountMenu = t("Profile menu", "የግል ምናሌ");
+  const closeLabel = t("Close", "ዝጋ");
+  function dismiss() {
+    (open === "prefs" ? prefs : account).current?.focus({ preventScroll: true });
+    setOpen(null);
+  }
   const [session, setSession] = useStored<DemoProfile | null>("demo-session", null);
   const [auth, showAuth] = useState(false);
   const [settings, showSettings] = useState(false);
@@ -54,14 +62,15 @@ export default function Navigation({ page, go }: { page: Page; go: (p: Page) => 
     { id: "saved", name: t("Saved", "የተቀመጡ"), Icon: Heart },
     { id: "trips", name: t("Bookings", "የያዝኳቸው"), Icon: BriefcaseBusiness },
   ] as const;
+  const messagesLabel = t("Messages", "መልዕክቶች");
   const personal = [
-    { id: "messages", name: t("Messages", "መልዕክቶች"), Icon: MessageCircle },
+    { id: "messages", name: messagesLabel, Icon: MessageCircle },
     { id: "trips", name: t("My Bookings", "የያዝኳቸው ቦታዎች"), Icon: BriefcaseBusiness },
     { id: "saved", name: t("Saved", "የተቀመጡ"), Icon: Heart },
   ] as const;
 
   return (
-    <header className="navigation">
+    <header className="navigation g-header">
       <div className="wrap nav-inner">
         <button
           className="wordmark"
@@ -88,159 +97,173 @@ export default function Navigation({ page, go }: { page: Page; go: (p: Page) => 
           className="tools"
           ref={ref}
           onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(null);
+            if (e.key === "Escape" && open) dismiss();
           }}
           onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null);
+            if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setOpen(null);
           }}
         >
-          {personal.map(({ id, name, Icon }) => (
-            <button
-              key={id}
-              title={name}
-              aria-label={name}
-              className={"g-shortcut g-" + id}
-              aria-current={page === id ? "page" : undefined}
-              onClick={() => visit(id)}
-            >
-              <Icon size={19} />
-            </button>
-          ))}
           <button
-            className="theme-choice"
-            aria-label={themeLabel}
-            title={themeLabel}
-            onClick={() => {
-              setOpen(null);
-              setDark(!dark);
-            }}
+            className="g-inbox"
+            title={messagesLabel}
+            aria-label={messagesLabel}
+            aria-current={page === "messages" ? "page" : undefined}
+            onClick={() => visit("messages")}
           >
-            <span className="theme-track" aria-hidden="true">
-              <Sun size={15} />
-              <Moon size={15} />
+            <MessageCircle size={20} />
+          </button>
+          <button
+            className="g-locale"
+            ref={prefs}
+            title={t("Language, currency and appearance", "ቋንቋ፣ ምንዛሬ እና ገጽታ")}
+            aria-label={preferences + " · " + (am ? "አማርኛ" : "English") + " · " + currency}
+            aria-controls={open === "prefs" ? "gojo-preferences" : undefined}
+            aria-expanded={open === "prefs"}
+            onClick={() => setOpen(open === "prefs" ? null : "prefs")}
+          >
+            <Globe2 size={19} />
+            <span>
+              {am ? "አማ" : "EN"}
+              <i aria-hidden="true" />
+              {currency}
             </span>
-            <span className="theme-label">{themeLabel}</span>
           </button>
-          <button
-            aria-label={t("Language", "ቋንቋ")}
-            aria-expanded={open === "lang"}
-            onClick={() => setOpen(open === "lang" ? null : "lang")}
-          >
-            <Globe2 className="language-globe" size={18} />
-            {am ? "አማ" : "EN"}
-            <ChevronDown size={13} />
-          </button>
-          <span className="h-4 w-px bg-black/15" />
-          <button
-            aria-label={t("Currency", "ምንዛሬ")}
-            aria-expanded={open === "money"}
-            onClick={() => setOpen(open === "money" ? null : "money")}
-          >
-            {currency}
-            <ChevronDown size={13} />
-          </button>
-          <button
-            className="account"
-            aria-label={
-              session
-                ? t("Profile menu", "የግል ምናሌ") + " · " + profileName(session)
-                : t("Log In / Sign Up", "ግባ / ተመዝገብ")
-            }
-            aria-haspopup={session ? undefined : "dialog"}
-            aria-expanded={session ? open === "menu" : auth}
-            data-signed={!!session}
-            onClick={() => {
-              if (session) setOpen(open === "menu" ? null : "menu");
-              else {
-                setOpen(null);
-                showAuth(true);
-              }
-            }}
-          >
-            <Menu size={19} />
-            <span>{session ? initials(profileName(session)) : <UserRound size={18} />}</span>
-          </button>
-          {open && (
-            <div className="popup nav-popup">
-              {open === "menu" && session && (
-                <>
-                  <div className="account-identity">
-                    <strong>{profileName(session)}</strong>
-                    <small>{roleName(session.role)}</small>
-                  </div>
-                  <hr />
-                  {personal.map(({ id, name, Icon }) => (
-                    <button key={id} onClick={() => visit(id)}>
-                      <Icon size={17} />
-                      {name}
+          {open === "prefs" && (
+            <section
+              className="popup g-nav-panel g-pref-panel"
+              id="gojo-preferences"
+              aria-label={preferences}
+            >
+              <div className="g-panel-title">
+                <strong>{preferences}</strong>
+                <button aria-label={closeLabel} onClick={dismiss}>
+                  <X size={18} />
+                </button>
+              </div>
+              <fieldset>
+                <legend>{t("Language", "ቋንቋ")}</legend>
+                <div className="g-options">
+                  {(["en", "am"] as const).map((l) => (
+                    <button key={l} lang={l} aria-pressed={lang === l} onClick={() => setLang(l)}>
+                      {l === "en" ? "English" : "አማርኛ"}
                     </button>
                   ))}
-                  <button
-                    onClick={() => {
-                      setOpen(null);
-                      showSettings(true);
-                    }}
-                  >
-                    <Settings size={17} />
-                    {t("Profile Settings", "የግል መረጃ ቅንብሮች")}
-                  </button>
-                  <button
-                    onClick={() => {
-                      setOpen(null);
-                      setAbout(true);
-                    }}
-                  >
-                    <Info size={17} />
-                    {t("About Gojo", "ስለ ጎጆ")}
-                  </button>
-                  <hr />
-                  <button
-                    className="account-exit"
-                    onClick={() => {
-                      setOpen(null);
-                      setSession(null);
-                    }}
-                  >
-                    <LogOut size={17} />
-                    {t("Log Out", "ውጣ")}
-                  </button>
-                </>
-              )}
-              {open === "lang" &&
-                (["en", "am"] as const).map((l) => (
-                  <button
-                    key={l}
-                    lang={l}
-                    onClick={() => {
-                      setLang(l);
-                      setOpen(null);
-                    }}
-                  >
-                    {l === "en" ? "English" : "አማርኛ"}
-                    {lang === l && <Check size={16} />}
-                  </button>
-                ))}
-              {open === "money" && (
-                <>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>{t("Currency", "ምንዛሬ")}</legend>
+                <div className="g-options">
                   {(["ETB", "USD"] as const).map((c) => (
                     <button
                       key={c}
-                      onClick={() => {
-                        setCurrency(c);
-                        setOpen(null);
-                      }}
+                      title={
+                        c === "ETB" ? t("Ethiopian birr", "የኢትዮጵያ ብር") : t("US dollar", "የአሜሪካ ዶላር")
+                      }
+                      onClick={() => setCurrency(c)}
+                      aria-pressed={currency === c}
                     >
-                      {c === "ETB" ? t("Ethiopian birr", "የኢትዮጵያ ብር") : t("US dollar", "የአሜሪካ ዶላር")} ·{" "}
                       {c}
-                      {currency === c && <Check size={16} />}
                     </button>
                   ))}
-                  <p className="hint px-3 py-2">
-                    {t("Sample rate", "የሙከራ ምንዛሬ")} · $1 = {rate} ETB
-                  </p>
-                </>
+                </div>
+                <small>
+                  {t("Sample rate", "የሙከራ ምንዛሬ")} · $1 = {rate} ETB
+                </small>
+              </fieldset>
+              <fieldset>
+                <legend>{t("Appearance", "ገጽታ")}</legend>
+                <div className="g-options">
+                  <button aria-pressed={!dark} onClick={() => setDark(false)}>
+                    <Sun size={16} /> {t("Light", "ብርሃን")}
+                  </button>
+                  <button aria-pressed={dark} onClick={() => setDark(true)}>
+                    <Moon size={16} /> {t("Dark", "ጨለማ")}
+                  </button>
+                </div>
+              </fieldset>
+            </section>
+          )}
+          <button
+            className="g-profile"
+            ref={account}
+            title={t("Account, bookings and saved stays", "መለያ፣ የያዝኳቸው እና የተቀመጡ ማረፊያዎች")}
+            aria-label={session ? accountMenu + " · " + profileName(session) : accountMenu}
+            aria-controls={open === "menu" ? "gojo-account" : undefined}
+            aria-expanded={open === "menu"}
+            data-active={page === "trips" || page === "saved"}
+            onClick={() => setOpen(open === "menu" ? null : "menu")}
+          >
+            <Menu size={18} />
+            <span>{session ? initials(profileName(session)) : <UserRound size={18} />}</span>
+          </button>
+          {open === "menu" && (
+            <section
+              className="popup g-nav-panel g-user-panel"
+              id="gojo-account"
+              aria-label={accountMenu}
+            >
+              {session ? (
+                <div className="account-identity">
+                  <strong>{profileName(session)}</strong>
+                  <small>{roleName(session.role)}</small>
+                </div>
+              ) : (
+                <button
+                  className="g-sign-in"
+                  onClick={() => {
+                    dismiss();
+                    showAuth(true);
+                  }}
+                >
+                  <LogIn size={18} />
+                  {t("Log In / Sign Up", "ግባ / ተመዝገብ")}
+                </button>
               )}
-            </div>
+              <hr />
+              {personal.map(({ id, name, Icon }) => (
+                <button
+                  key={id}
+                  aria-current={page === id ? "page" : undefined}
+                  onClick={() => visit(id)}
+                >
+                  <Icon size={18} />
+                  {name}
+                </button>
+              ))}
+              <hr />
+              {session && (
+                <button
+                  onClick={() => {
+                    dismiss();
+                    showSettings(true);
+                  }}
+                >
+                  <Settings size={18} />
+                  {t("Profile Settings", "የግል መረጃ ቅንብሮች")}
+                </button>
+              )}
+              <button
+                onClick={() => {
+                  dismiss();
+                  setAbout(true);
+                }}
+              >
+                <Info size={18} />
+                {t("About Gojo", "ስለ ጎጆ")}
+              </button>
+              {session && (
+                <button
+                  className="account-exit"
+                  onClick={() => {
+                    dismiss();
+                    setSession(null);
+                  }}
+                >
+                  <LogOut size={18} />
+                  {t("Log Out", "ውጣ")}
+                </button>
+              )}
+            </section>
           )}
         </div>
       </div>

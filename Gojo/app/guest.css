@@ -151,39 +151,7 @@ html[data-theme="dark"] {
 .g-district svg:first-child {
   color: var(--color-forest);
 }
-.nav-inner .tools {
-  gap: 9px;
-}
-.nav-inner .theme-label {
-  display: none;
-}
-.nav-inner .tools .g-shortcut {
-  padding: 0;
-  width: 34px;
-  height: 38px;
-  justify-content: center;
-  min-width: 0;
-}
-.g-shortcut[aria-current],
-.g-shortcut:hover {
-  border-radius: 18px;
-  color: var(--color-forest);
-  background: var(--color-sage);
-}
-.nav-inner .theme-choice {
-  margin-left: 4px;
-}
-.nav-inner .g-trips {
-  margin-right: 2px;
-}
 @media (min-width: 721px) {
-  .nav-inner {
-    grid-template-columns: minmax(150px, 1fr) auto minmax(max-content, 1.1fr);
-    column-gap: clamp(16px, 3.8vw, 66px);
-  }
-  .nav-inner nav {
-    gap: clamp(19px, 2.5vw, 42px);
-  }
   .hero-inner {
     height: clamp(307px, 25vw, 424px);
   }
@@ -207,51 +175,6 @@ html[data-theme="dark"] {
   }
   .g-head {
     padding: 21px 0;
-  }
-}
-@media (min-width: 721px) and (max-width: 1050px) {
-  .nav-inner {
-    grid-template-columns: auto auto auto;
-    column-gap: 8px;
-  }
-  .nav-inner .tools {
-    gap: 4px;
-  }
-  .nav-inner nav {
-    gap: 16px;
-    justify-content: center;
-  }
-  .nav-inner .tools .g-shortcut {
-    width: 28px;
-  }
-  .nav-inner nav button {
-    font-size: 13px;
-    gap: 5px;
-  }
-  .nav-inner .tools > button {
-    padding-inline: 4px;
-  }
-}
-@media (min-width: 721px) and (max-width: 880px) {
-  .nav-inner nav button svg,
-  .tools .language-globe,
-  .tools .lucide-chevron-down,
-  .nav-inner .tools > span {
-    display: none;
-  }
-  .nav-inner .tools .account {
-    border: 0;
-    padding: 0;
-    margin-left: 0;
-  }
-  .nav-inner .wordmark {
-    font-size: 23px;
-  }
-  .nav-inner .wordmark svg {
-    width: 36px;
-  }
-  .nav-inner nav {
-    gap: 12px;
   }
 }
 .g-split {
@@ -969,23 +892,6 @@ html[data-theme="dark"] {
   }
 }
 @media (max-width: 720px) {
-  .nav-inner .tools .g-saved,
-  .nav-inner .tools .g-trips {
-    display: none;
-  }
-  .nav-inner .tools {
-    gap: 4px;
-  }
-  .nav-inner .tools .g-messages {
-    width: 32px;
-  }
-  .nav-inner .theme-choice {
-    margin-left: 0;
-  }
-  .nav-inner .tools > button {
-    min-width: 36px;
-    padding-inline: 1px;
-  }
   .g-head {
     flex-wrap: wrap;
     gap: 8px 6px;
@@ -1236,21 +1142,6 @@ html[data-theme="dark"] {
   }
 }
 @media (max-width: 380px) {
-  .nav-inner .wordmark {
-    font-size: 21px;
-    gap: 3px;
-  }
-  .nav-inner .wordmark svg {
-    width: 32px;
-  }
-  .nav-inner .tools {
-    gap: 2px;
-  }
-  .nav-inner .tools > button .lucide-chevron-down,
-  .nav-inner .tools > button .language-globe,
-  .nav-inner .tools > span {
-    display: none;
-  }
   .g-head .sorting select {
     width: 111px;
   }

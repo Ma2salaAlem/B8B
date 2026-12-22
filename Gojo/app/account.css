@@ -71,19 +71,6 @@ footer .wrap {
 .account-exit {
   color: var(--color-rust);
 }
-.nav-inner .account[data-signed="true"] span {
-  display: flex;
-  font-weight: 800;
-  font-size: 12px;
-  line-height: 1;
-}
-.nav-popup hr {
-  margin: 4px 6px;
-}
-.nav-popup {
-  max-width: calc(100vw - 40px);
-}
-/* Account dialog */
 .modal.account-modal {
   width: min(914px, 94vw);
   max-height: 94dvh;
@@ -673,12 +660,6 @@ html[data-theme="dark"] .wordmark,
   }
 }
 @media (max-width: 360px) {
-  .nav-inner .tools .account[data-signed="true"] {
-    padding: 3px;
-  }
-  .nav-inner .tools .account[data-signed="true"] > svg {
-    display: none;
-  }
   .auth-side {
     --inset: 14px;
   }

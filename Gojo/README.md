@@ -16,7 +16,7 @@ Gojo/
 │   ├── TiletBorder.tsx        Repeating SVG borders and woven footer background
 │   ├── AuthModal.tsx          Login, registration, demo codes and password reset
 │   ├── AccountFields.tsx      Account type, password and profile settings
-│   ├── Navigation.tsx         Navigation and language and currency menus
+│   ├── Navigation.tsx         Navigation, preferences and profile menu
 │   ├── Hero.tsx               Destination gallery
 │   ├── SearchBar.tsx          Search fields and mobile search dialog
 │   ├── Calendar.tsx           Check-in and check-out picker
@@ -107,17 +107,17 @@ The [production preview](http://127.0.0.1:3100/) binds to this computer only. Pr
 1. Choose **Neighborhoods → Bole** or search for a city and two future dates. Select **Map** to open a price pin. On a phone, tap **Where to?** to open all fields.
 2. Open Bole Skyline Penthouse. Browse the three images, save the stay with the heart and review the nightly price, cleaning fee and service fee.
 3. Continue to checkout, choose a payment option and use the sample code **482136**. Open the confirmation to message the host. Find the reservation in **My Bookings**. Cancel it to make those dates available again.
-4. Switch between English and አማርኛ using the globe. Use the currency menu to switch ETB and USD. Open the profile icon to reach **Saved** and **My Bookings**.
+4. Open the globe for **Preferences**. Choose English or አማርኛ, ETB or USD, and Light or Dark. Gojo starts in light mode unless you saved a different choice. The profile menu includes **Saved** and **My Bookings**.
 5. Choose **Stays** and **All stays** to browse the seven categories. Swipe the categories or use the arrows to see more. Use Filters for beds, prices and amenities.
 
 6. Open **Events → Hiking** to browse five trails. Filter by difficulty and duration. Choose **Join Hike** to set a start date, change the group size and simulate checkout.
 7. Under **Tours**, choose a tour type and a region. **View Packages** shows only matching packages, ordered by price per traveler. Choose one to see each day's plan and inclusions, then select **Book now**. Activity totals use the package price times the group size.
-8. Use **Contact Operator** to edit and copy an enquiry. The external contact page needs internet access. No message is sent automatically. Gojo follows your device theme until you choose a mode with the sun and moon switch. Your browser remembers that choice when storage is available.
+8. Use **Contact Operator** to edit and copy an enquiry. The external contact page needs internet access. No message is sent automatically.
 9. Direct links on the local production preview include [Events](http://127.0.0.1:3100/#events), [Hiking](http://127.0.0.1:3100/#hiking) and [Tours](http://127.0.0.1:3100/#tours).
 
 ## Try the demo account
 
-Open the profile icon at the top right. Choose **Sign Up** and then **Traveler / Guest** or **Host / Tour Operator**. Add a display name to personalize the avatar. Use made-up details throughout.
+Open the profile menu at the top right and choose **Log In / Sign Up**. Select **Sign Up** and then **Traveler / Guest** or **Host / Tour Operator**. Add a display name to personalize the avatar. Use made-up details throughout.
 
 - For phone access leave the prefix at +251 and enter a nine-digit sample number. Enter any six digits on the next screen. No SMS is sent.
 - For email access use a sample address such as `guest@example.com` and a made-up password of six or more characters. **Forgot Password?** simulates a reset with any six digits and a new demo password. No email is sent.

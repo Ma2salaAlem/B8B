@@ -150,8 +150,7 @@ h2 {
 .nav-inner nav,
 .nav-inner nav button,
 .tools,
-.tools > button,
-.account span {
+.tools > button {
   display: flex;
   align-items: center;
 }
@@ -189,33 +188,6 @@ h2 {
   font-size: 13px;
   font-weight: 700;
 }
-.tools > button {
-  gap: 6px;
-  padding: 9px 4px;
-  border-radius: 18px;
-}
-.tools > button:hover {
-  color: var(--color-rust);
-}
-.tools .account {
-  margin-left: 8px;
-  border-radius: 28px;
-  border: 1px solid #d9ded6;
-  padding: 5px 6px 5px 13px;
-  gap: 12px;
-  background: white;
-}
-.account span {
-  background: var(--color-forest);
-  color: white;
-  width: 31px;
-  height: 31px;
-  justify-content: center;
-  border-radius: 50%;
-}
-.account:hover {
-  box-shadow: var(--shadow-glass);
-}
 .popup {
   position: absolute;
   background: #fff;
@@ -229,12 +201,6 @@ h2 {
   color: var(--color-ink);
   animation: appear 0.18s ease;
 }
-.nav-popup {
-  right: 0;
-  top: calc(100% + 10px);
-  width: 225px;
-}
-.nav-popup button,
 .options button {
   display: flex;
   align-items: center;
@@ -245,7 +211,6 @@ h2 {
   text-align: left;
   font-weight: 600;
 }
-.nav-popup button:hover,
 .options button:hover {
   background: var(--color-sage);
 }
@@ -1133,9 +1098,6 @@ footer svg {
   .nav-inner nav {
     gap: 21px;
   }
-  .tools .account {
-    margin-left: 3px;
-  }
   .search-bar {
     grid-template-columns: 1.33fr 1fr 1fr 1fr 1.13fr auto;
   }
@@ -1262,14 +1224,6 @@ footer svg {
   }
   .wordmark svg {
     width: 35px;
-  }
-  .tools .account {
-    padding: 4px;
-    gap: 0;
-  }
-  .account > svg,
-  .tools > button > .lucide-chevron-down {
-    display: none;
   }
   .hero-copy h1 {
     font-size: 50px;
